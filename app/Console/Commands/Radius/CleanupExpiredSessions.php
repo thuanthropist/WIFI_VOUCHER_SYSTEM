@@ -2,47 +2,58 @@
 
 namespace App\Console\Commands\Radius;
 
+use App\Models\Nas;
+use App\Models\RadAcct;
 use App\Models\RadCheck;
 use App\Models\RadReply;
 use App\Models\Voucher;
+use App\Services\RadiusDisconnect;
 use Illuminate\Console\Command;
 
 /**
- * Revokes RADIUS credentials for any voucher marked expired (whether it
- * timed out mid-session or was never redeemed in time), so the same
- * username/password can never authenticate again. Run this frequently —
- * it's what actually locks the door once radius:sync-voucher-sessions or
- * vouchers:cleanup-expired flips a voucher to "expired".
+ * Locks the door on expired vouchers:
+ *  1. kicks any still-online expired user off the router (Disconnect-Request / CoA);
+ *  2. deletes their radcheck/radreply rows so they can never re-authenticate.
  *
- * Note: this does not forcibly disconnect an in-progress session — that
- * requires a RADIUS Disconnect-Request (CoA), which is vendor-specific and
- * not all routers support. In practice the NAS enforces the Session-Timeout
- * reply attribute set at provisioning time, which already caps how long an
- * active session can run.
+ * Both lookups start from small sets (users online now, credentials still live)
+ * rather than every voucher that ever expired, so this stays fast as history grows.
  */
 class CleanupExpiredSessions extends Command
 {
     protected $signature = 'radius:cleanup-expired-sessions';
 
-    protected $description = 'Delete radcheck/radreply entries for expired vouchers so they cannot re-authenticate';
+    protected $description = 'Disconnect and revoke RADIUS access for expired vouchers';
 
-    public function handle(): int
+    public function handle(RadiusDisconnect $disconnect): int
     {
-        $usernames = Voucher::query()
-            ->where('status', 'expired')
-            ->pluck('radius_username');
+        $online = RadAcct::active()->get(['username', 'acctsessionid', 'nasipaddress']);
+        $expiredOnline = $this->expired($online->pluck('username'));
 
-        if ($usernames->isEmpty()) {
-            $this->info('No expired vouchers with outstanding RADIUS credentials.');
+        $kicked = 0;
+        $secrets = [];
 
-            return self::SUCCESS;
+        foreach ($online->whereIn('username', $expiredOnline) as $session) {
+            $secret = $secrets[$session->nasipaddress] ??= Nas::where('nasname', $session->nasipaddress)->value('secret');
+
+            if ($secret && $disconnect->send($session->nasipaddress, $secret, $session->username, $session->acctsessionid) === RadiusDisconnect::ACK) {
+                $kicked++;
+            }
         }
 
-        $deletedCheck = RadCheck::whereIn('username', $usernames)->delete();
-        $deletedReply = RadReply::whereIn('username', $usernames)->delete();
+        $revoke = $this->expired(RadCheck::query()->distinct()->pluck('username'));
+        $deletedCheck = $revoke->isEmpty() ? 0 : RadCheck::whereIn('username', $revoke)->delete();
+        $deletedReply = $revoke->isEmpty() ? 0 : RadReply::whereIn('username', $revoke)->delete();
 
-        $this->info("Revoked RADIUS access for {$usernames->count()} voucher(s) ({$deletedCheck} radcheck, {$deletedReply} radreply rows removed).");
+        $this->info("Disconnected {$kicked} session(s); revoked {$revoke->count()} voucher(s) ({$deletedCheck} radcheck, {$deletedReply} radreply rows removed).");
 
         return self::SUCCESS;
+    }
+
+    protected function expired($usernames)
+    {
+        return $usernames->isEmpty() ? collect() : Voucher::query()
+            ->where('status', 'expired')
+            ->whereIn('radius_username', $usernames->unique()->values())
+            ->pluck('radius_username');
     }
 }

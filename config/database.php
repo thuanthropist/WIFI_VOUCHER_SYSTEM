@@ -116,7 +116,7 @@ return [
         // the main app (shared-schema mode) but can point at a separate
         // "radius" database by setting RADIUS_DB_* env vars.
         'radius' => [
-            'driver' => 'mysql',
+            'driver' => env('RADIUS_DB_DRIVER', 'mysql'),
             'host' => env('RADIUS_DB_HOST', env('DB_HOST', '127.0.0.1')),
             'port' => env('RADIUS_DB_PORT', env('DB_PORT', '3306')),
             'database' => env('RADIUS_DB_DATABASE', env('DB_DATABASE', 'laravel')),

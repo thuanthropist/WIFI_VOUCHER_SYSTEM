@@ -19,6 +19,8 @@ class Site extends Model
         'device_vendor',
         'login_url',
         'omada_auth_type',
+        'brand_color',
+        'welcome_message',
         'nas_identifier',
         'is_active',
     ];

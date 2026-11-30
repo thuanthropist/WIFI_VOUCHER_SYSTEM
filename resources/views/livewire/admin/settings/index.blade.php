@@ -21,6 +21,14 @@
                 <x-admin.input wire:model="support_email" type="email" />
                 <x-admin.error :messages="$errors->get('support_email')" />
             </div>
+            <div>
+                <x-admin.label value="Portal language (default)" />
+                <x-admin.select wire:model="portal_locale">
+                    <option value="sw">Kiswahili</option>
+                    <option value="en">English</option>
+                </x-admin.select>
+                <p class="text-[11px] text-slate-500 mt-1">Customers can still switch language on the portal.</p>
+            </div>
         </div>
     </x-admin.card>
 

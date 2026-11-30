@@ -117,15 +117,44 @@ class Index extends Component
         $this->issuedCodes = array_filter($codes);
     }
 
-    public function render()
+    /** Downloads every voucher matching the current filters as CSV. */
+    public function export()
     {
-        $vouchers = Voucher::query()
-            ->with(['plan', 'site', 'payment'])
+        $rows = $this->filteredQuery()->with(['plan', 'site', 'payment.issuer']);
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Code', 'Status', 'Plan', 'Site', 'Amount', 'Currency', 'Gateway', 'Phone', 'Issued by', 'Created', 'Expires']);
+
+            $rows->chunk(500, function ($vouchers) use ($out) {
+                foreach ($vouchers as $v) {
+                    fputcsv($out, [
+                        $v->code, $v->status, $v->plan?->name, $v->site?->name,
+                        $v->payment?->amount, $v->payment?->currency, $v->payment?->gateway,
+                        $v->payment?->phone_number, $v->payment?->issuer?->name,
+                        $v->created_at, $v->expires_at,
+                    ]);
+                }
+            });
+
+            fclose($out);
+        }, 'vouchers-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    protected function filteredQuery()
+    {
+        return Voucher::query()
             ->when($this->status !== '', fn ($q) => $q->where('status', $this->status))
             ->when($this->siteId !== '', fn ($q) => $q->where('site_id', $this->siteId))
             ->when($this->from !== '', fn ($q) => $q->whereDate('created_at', '>=', $this->from))
             ->when($this->to !== '', fn ($q) => $q->whereDate('created_at', '<=', $this->to))
-            ->latest()
+            ->latest();
+    }
+
+    public function render()
+    {
+        $vouchers = $this->filteredQuery()
+            ->with(['plan', 'site', 'payment'])
             ->paginate(15);
 
         return view('livewire.admin.vouchers.index', [

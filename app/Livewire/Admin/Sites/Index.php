@@ -36,6 +36,12 @@ class Index extends Component
     #[Validate('nullable|string|max:20')]
     public string $omada_auth_type = '';
 
+    #[Validate(['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'])]
+    public string $brand_color = '';
+
+    #[Validate('nullable|string|max:160')]
+    public string $welcome_message = '';
+
     public bool $is_active = true;
 
     public function create(): void
@@ -57,6 +63,8 @@ class Index extends Component
         $this->device_vendor = $site->device_vendor;
         $this->login_url = (string) $site->login_url;
         $this->omada_auth_type = (string) $site->omada_auth_type;
+        $this->brand_color = (string) $site->brand_color;
+        $this->welcome_message = (string) $site->welcome_message;
         $this->is_active = $site->is_active;
 
         $this->showModal = true;
@@ -80,6 +88,8 @@ class Index extends Component
         $data['location'] = $this->location !== '' ? $this->location : null;
         $data['login_url'] = $this->login_url !== '' ? $this->login_url : null;
         $data['omada_auth_type'] = $this->omada_auth_type !== '' ? $this->omada_auth_type : null;
+        $data['brand_color'] = $this->brand_color !== '' ? $this->brand_color : null;
+        $data['welcome_message'] = $this->welcome_message !== '' ? $this->welcome_message : null;
 
         $site = Site::updateOrCreate(['id' => $this->editingId], $data);
         $site->syncRadiusNasEntry();
@@ -95,7 +105,7 @@ class Index extends Component
 
     protected function resetForm(): void
     {
-        $this->reset(['editingId', 'name', 'location', 'radius_nas_ip', 'shared_secret', 'login_url', 'omada_auth_type']);
+        $this->reset(['editingId', 'name', 'location', 'radius_nas_ip', 'shared_secret', 'login_url', 'omada_auth_type', 'brand_color', 'welcome_message']);
         $this->device_vendor = 'mikrotik';
         $this->is_active = true;
         $this->resetErrorBag();

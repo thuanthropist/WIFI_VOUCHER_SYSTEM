@@ -1,9 +1,12 @@
 <div>
     <div class="flex items-center justify-between mb-6">
         <p class="text-sm text-slate-500">All vouchers issued, online or manually.</p>
+        <div class="flex gap-2">
+        <x-admin.button-secondary wire:click="export">Export CSV</x-admin.button-secondary>
         <x-admin.button-primary wire:click="openIssueModal">
             <x-icon name="plus" class="w-4 h-4" /> Issue Voucher
         </x-admin.button-primary>
+        </div>
     </div>
 
     <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 mb-6 flex flex-wrap gap-3 items-end">

@@ -61,6 +61,26 @@ class Dashboard extends Component
             ])
             ->values();
 
+        $monthPayments = Payment::query()
+            ->where('payments.status', 'confirmed')
+            ->whereMonth('payments.paid_at', $today->month)
+            ->whereYear('payments.paid_at', $today->year);
+
+        $revenueBySite = (clone $monthPayments)
+            ->leftJoin('sites', 'sites.id', '=', 'payments.site_id')
+            ->selectRaw("COALESCE(sites.name, 'No site') as label, SUM(payments.amount) as total, COUNT(*) as sales")
+            ->groupBy('label')
+            ->orderByDesc('total')
+            ->get();
+
+        // Counter sales only (online sales have no issuer).
+        $revenueByStaff = (clone $monthPayments)
+            ->join('users', 'users.id', '=', 'payments.issued_by')
+            ->selectRaw('users.name as label, SUM(payments.amount) as total, COUNT(*) as sales')
+            ->groupBy('users.name')
+            ->orderByDesc('total')
+            ->get();
+
         $voucherStatusCounts = Voucher::query()
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
@@ -86,6 +106,8 @@ class Dashboard extends Component
             'chartLinePath' => $this->buildSmoothLinePath($chart->pluck('total')->all()),
             'seriesColor' => $this->seriesColor,
             'revenueByPlan' => $revenueByPlan,
+            'revenueBySite' => $revenueBySite,
+            'revenueByStaff' => $revenueByStaff,
             'revenueByPlanMax' => max(1.0, (float) $revenueByPlan->max('total')),
             'voucherStatus' => $voucherStatus,
             'voucherStatusTotal' => max(1, $voucherStatus->sum('total')),

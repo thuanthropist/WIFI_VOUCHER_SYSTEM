@@ -157,4 +157,27 @@
             </div>
         </div>
     </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        @foreach (['Revenue by site this month' => $revenueBySite, 'Counter sales by staff this month' => $revenueByStaff] as $title => $rows)
+            <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
+                <h3 class="text-sm font-semibold text-white mb-4">{{ $title }}</h3>
+                <table class="w-full text-sm">
+                    <thead class="text-slate-500 text-xs uppercase tracking-wide">
+                        <tr><th class="text-left pb-2">Name</th><th class="text-right pb-2">Sales</th><th class="text-right pb-2">Revenue</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        @forelse ($rows as $row)
+                            <tr>
+                                <td class="py-2 text-slate-200">{{ $row->label }}</td>
+                                <td class="py-2 text-right text-slate-400">{{ $row->sales }}</td>
+                                <td class="py-2 text-right font-medium text-slate-200">{{ number_format($row->total, 0) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="py-4 text-slate-500">No sales yet this month.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        @endforeach
+    </div>
 </div>

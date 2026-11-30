@@ -19,3 +19,6 @@ Schedule::command('radius:cleanup-expired-sessions')->everyFiveMinutes();
 // deadline, and email the admin a revenue summary for the day just closed.
 Schedule::command('vouchers:cleanup-expired')->dailyAt('00:10');
 Schedule::command('reports:daily-revenue')->dailyAt('06:00');
+
+// Hourly: close payments nobody approved and trim old RADIUS auth logs.
+Schedule::command('maintenance:prune')->hourly();

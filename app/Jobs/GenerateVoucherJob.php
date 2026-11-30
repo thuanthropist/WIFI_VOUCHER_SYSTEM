@@ -9,6 +9,7 @@ use App\Models\RadReply;
 use App\Models\Setting;
 use App\Models\Site;
 use App\Models\Voucher;
+use App\Services\Sms;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,29 @@ class GenerateVoucherJob implements ShouldQueue
         $this->provisionRadiusUser($voucher, $plan, $site);
 
         event(new VoucherGenerated($voucher->fresh(['plan', 'payment'])));
+
+        $this->smsCode($voucher, $plan);
+    }
+
+    /** Texts the code to the buyer so they still have it if the portal tab closes. Never fails the job. */
+    protected function smsCode(Voucher $voucher, $plan): void
+    {
+        $phone = $this->payment->phone_number;
+
+        if ($phone === '0000000000') {
+            return; // placeholder used for counter sales with no phone
+        }
+
+        try {
+            $locale = Setting::get('portal_locale', 'sw');
+            app(Sms::class)->send($phone, __('Your WiFi code: :code (:plan). Use it as username and password. Valid until :time.', [
+                'code' => $voucher->code,
+                'plan' => $plan->name,
+                'time' => $voucher->expires_at->format('d/m/Y H:i'),
+            ], $locale));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     protected function provisionRadiusUser(Voucher $voucher, $plan, $site): void

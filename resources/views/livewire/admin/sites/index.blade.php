@@ -107,6 +107,18 @@
                 <x-admin.error :messages="$errors->get('shared_secret')" />
                 <p class="text-[11px] text-slate-500 mt-1">Configure this exact secret on the router's RADIUS client settings. Stored encrypted at rest.</p>
             </div>
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <x-admin.label value="Portal colour" />
+                    <x-admin.input wire:model="brand_color" type="color" class="h-10 p-1" />
+                    <x-admin.error :messages="$errors->get('brand_color')" />
+                </div>
+                <div class="col-span-2">
+                    <x-admin.label value="Portal welcome message (optional)" />
+                    <x-admin.input wire:model="welcome_message" placeholder="Karibu! Fast WiFi for our guests." />
+                    <x-admin.error :messages="$errors->get('welcome_message')" />
+                </div>
+            </div>
             <div class="flex items-center gap-2">
                 <input type="checkbox" wire:model="is_active" id="site_is_active" class="rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-sky-500">
                 <label for="site_is_active" class="text-sm text-slate-300">Active</label>

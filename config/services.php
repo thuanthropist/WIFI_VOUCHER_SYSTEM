@@ -65,6 +65,12 @@ return [
         'webhook_secret' => env('CLICKPESA_WEBHOOK_SECRET'),
     ],
 
+    'beem' => [
+        'api_key' => env('BEEM_API_KEY'),
+        'secret_key' => env('BEEM_SECRET_KEY'),
+        'sender_id' => env('BEEM_SENDER_ID'),
+    ],
+
     'azampay' => [
         'client_id' => env('AZAMPAY_CLIENT_ID'),
         'client_secret' => env('AZAMPAY_CLIENT_SECRET'),

@@ -34,7 +34,8 @@ class SyncVoucherSessions extends Command
             ->selectRaw('username, MIN(acctstarttime) as started_at')
             ->pluck('started_at', 'username');
 
-        $activatedCount = $unused->only($firstStarts->keys()->all())
+        // Not ->only(): on an Eloquent collection that filters by primary key, not array key.
+        $activatedCount = $unused->filter(fn (Voucher $v) => isset($firstStarts[$v->radius_username]))
             ->each(function (Voucher $voucher) use ($firstStarts) {
                 $startedAt = $firstStarts[$voucher->radius_username];
                 $activatedAt = $startedAt ? Carbon::parse($startedAt) : now();

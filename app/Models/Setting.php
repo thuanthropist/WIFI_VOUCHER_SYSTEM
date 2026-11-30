@@ -29,6 +29,7 @@ class Setting extends Model
             'currency' => 'TZS',
             'voucher_redeem_multiplier' => '3',
             'default_site_id' => '',
+            'portal_locale' => 'sw',
         ];
     }
 }

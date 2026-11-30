@@ -68,8 +68,14 @@ class CaptivePortal extends Component
 
     public ?array $redeemResult = null;
 
+    /** sw | en — portal language, toggled by the customer. */
+    public string $lang = 'sw';
+
     public function mount(?string $site = null): void
     {
+        $this->lang = Setting::get('portal_locale', 'sw') === 'en' ? 'en' : 'sw';
+        app()->setLocale($this->lang);
+
         if ($site) {
             $this->siteId = Site::where('radius_nas_ip', $site)->value('id')
                 ?? Site::find($site)?->id;
@@ -83,6 +89,18 @@ class CaptivePortal extends Component
         $this->omadaVid = $this->queryAny(['vid']);
         $this->omadaRadioId = $this->queryAny(['radioId', 'radioid']);
         $this->omadaOriginUrl = $this->queryAny(['originUrl', 'originalUrl', 'origin_url']);
+    }
+
+    /** Runs on every Livewire request after state is restored, so dates and messages use the chosen language. */
+    public function hydrate(): void
+    {
+        app()->setLocale($this->lang);
+    }
+
+    public function switchLang(): void
+    {
+        $this->lang = $this->lang === 'sw' ? 'en' : 'sw';
+        app()->setLocale($this->lang);
     }
 
     protected function queryAny(array $keys): ?string

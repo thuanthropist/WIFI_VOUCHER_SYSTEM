@@ -29,6 +29,9 @@ class Index extends Component
     #[Validate('nullable|exists:sites,id')]
     public string $default_site_id = '';
 
+    #[Validate('required|in:sw,en')]
+    public string $portal_locale = 'sw';
+
     public function mount(): void
     {
         $defaults = Setting::all_defaults();
