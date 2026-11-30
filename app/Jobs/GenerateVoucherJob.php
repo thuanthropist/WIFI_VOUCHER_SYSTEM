@@ -12,7 +12,6 @@ use App\Models\Voucher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Turns a confirmed Payment into working network access: a RADIUS user
@@ -113,8 +112,14 @@ class GenerateVoucherJob implements ShouldQueue
 
     protected function generateUniqueCode(): string
     {
+        // No look-alike characters (0/O, 1/I/L), so customers can read codes aloud and type them on phones.
+        $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
         do {
-            $code = strtoupper(Str::random(8));
+            $code = '';
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
         } while (Voucher::where('code', $code)->exists());
 
         return $code;

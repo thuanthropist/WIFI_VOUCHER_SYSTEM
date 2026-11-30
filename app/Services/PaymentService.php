@@ -62,10 +62,11 @@ class PaymentService
 
         $payment = Payment::where('gateway_reference', $data['reference'])->firstOrFail();
 
-        if ($data['status'] === 'confirmed' && ! $payment->isConfirmed()) {
-            $payment->markConfirmed($data['transaction_id']);
-            GenerateVoucherJob::dispatch($payment);
-        } elseif ($data['status'] === 'failed' && $payment->status === 'pending') {
+        if ($data['status'] === 'confirmed') {
+            if ($payment->markConfirmed($data['transaction_id'])) {
+                GenerateVoucherJob::dispatch($payment);
+            }
+        } elseif ($data['status'] === 'failed') {
             $payment->markFailed();
         }
 

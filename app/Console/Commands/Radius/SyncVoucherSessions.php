@@ -5,6 +5,7 @@ namespace App\Console\Commands\Radius;
 use App\Models\RadAcct;
 use App\Models\Voucher;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 
 /**
  * FreeRADIUS authenticates directly against the shared MySQL tables, so it
@@ -23,19 +24,20 @@ class SyncVoucherSessions extends Command
 
     public function handle(): int
     {
-        // radcheck/radacct live on a separate DB connection from vouchers,
-        // so a query-builder whereIn subquery can't join across them —
-        // pull the usernames that have started a session explicitly.
-        $startedUsernames = RadAcct::query()->distinct()->pluck('username');
+        // radacct lives on a separate DB connection, so no cross-DB join:
+        // ask radacct only about unused vouchers, first session start per username.
+        $unused = Voucher::with('plan')->where('status', 'unused')->get()->keyBy('radius_username');
 
-        $activatedCount = Voucher::query()
-            ->where('status', 'unused')
-            ->whereIn('radius_username', $startedUsernames)
-            ->get()
-            ->each(function (Voucher $voucher) {
-                $session = RadAcct::forUsername($voucher->radius_username)->oldest('acctstarttime')->first();
+        $firstStarts = $unused->isEmpty() ? collect() : RadAcct::query()
+            ->whereIn('username', $unused->keys())
+            ->groupBy('username')
+            ->selectRaw('username, MIN(acctstarttime) as started_at')
+            ->pluck('started_at', 'username');
 
-                $activatedAt = $session?->acctstarttime ?? now();
+        $activatedCount = $unused->only($firstStarts->keys()->all())
+            ->each(function (Voucher $voucher) use ($firstStarts) {
+                $startedAt = $firstStarts[$voucher->radius_username];
+                $activatedAt = $startedAt ? Carbon::parse($startedAt) : now();
 
                 $voucher->update([
                     'status' => 'active',

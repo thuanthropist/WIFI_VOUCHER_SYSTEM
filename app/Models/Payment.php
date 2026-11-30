@@ -61,17 +61,26 @@ class Payment extends Model
         return $this->status === 'confirmed';
     }
 
-    public function markConfirmed(?string $transactionId = null): void
+    /**
+     * Atomic: returns true only for the one caller that actually flipped the
+     * status, so duplicate webhooks can't issue two vouchers for one payment.
+     */
+    public function markConfirmed(?string $transactionId = null): bool
     {
-        $this->update([
+        $changed = static::whereKey($this->id)->where('status', '!=', 'confirmed')->update([
             'status' => 'confirmed',
             'gateway_transaction_id' => $transactionId ?? $this->gateway_transaction_id,
             'paid_at' => now(),
-        ]);
+        ]) === 1;
+
+        $this->refresh();
+
+        return $changed;
     }
 
     public function markFailed(): void
     {
-        $this->update(['status' => 'failed']);
+        static::whereKey($this->id)->where('status', 'pending')->update(['status' => 'failed']);
+        $this->refresh();
     }
 }

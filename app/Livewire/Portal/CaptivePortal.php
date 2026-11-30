@@ -255,7 +255,8 @@ class CaptivePortal extends Component
         $this->validate(['redeemCode' => 'required|string|min:4|max:20']);
 
         $voucher = Voucher::with('plan')
-            ->whereRaw('UPPER(code) = ?', [strtoupper(trim($this->redeemCode))])
+            // Codes are stored uppercase; a plain where() keeps the unique index usable.
+            ->where('code', strtoupper(preg_replace('/[\s-]+/', '', $this->redeemCode)))
             ->first();
 
         if (! $voucher) {
