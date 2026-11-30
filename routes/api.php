@@ -14,5 +14,6 @@ Route::prefix('payments')->group(function () {
 
     Route::post('/callback/{gateway}', [PaymentController::class, 'callback'])
         ->middleware('throttle:60,1')
+        ->whereIn('gateway', ['selcom', 'clickpesa', 'azampay'])
         ->name('api.payments.callback');
 });

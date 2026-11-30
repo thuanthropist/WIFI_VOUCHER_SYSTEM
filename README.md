@@ -83,9 +83,57 @@ cron entry on your server:
 ```
 
 Seeded admin login: `admin@wifi-billing.local` / `password` — **change this
-immediately** in any non-local environment, and consider removing Breeze's
-public `/register` route entirely for production (this is an internal billing
-admin tool, not a public signup system).
+immediately** in any non-local environment. There is no public sign-up page:
+admins add staff accounts under `/admin/users`.
+
+Run the tests (in-memory sqlite, never touches your MySQL data):
+
+```bash
+php artisan test
+```
+
+## Production deployment (Ubuntu example)
+
+1. **Code and config**
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   cp .env.example .env && php artisan key:generate
+   # set APP_ENV=production, APP_DEBUG=false, APP_URL=https://<portal-host>, DB_*, PAYMENT_GATEWAY + its keys
+   php artisan migrate --force
+   php artisan storage:link          # site logos are served from /storage
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+2. **Queue worker (required).** Vouchers are created by a queued job; without a
+   worker, customers pay and never get connected. Supervisor example,
+   `/etc/supervisor/conf.d/wifi-worker.conf`:
+   ```ini
+   [program:wifi-worker]
+   command=php /var/www/wifi/artisan queue:work --sleep=1 --tries=3 --max-time=3600
+   autostart=true
+   autorestart=true
+   user=www-data
+   numprocs=1
+   stdout_logfile=/var/www/wifi/storage/logs/worker.log
+   ```
+   Then `supervisorctl reread && supervisorctl update`. After each deploy run
+   `php artisan queue:restart`.
+3. **Scheduler (required).** Add to `crontab -u www-data -e`:
+   ```
+   * * * * * cd /var/www/wifi && php artisan schedule:run >> /dev/null 2>&1
+   ```
+4. **Webhook secrets (required).** Set `SELCOM_API_SECRET` /
+   `CLICKPESA_WEBHOOK_SECRET` / `AZAMPAY_WEBHOOK_SECRET` for your gateway. With
+   an empty secret every webhook is rejected, so payments never confirm.
+   Give the gateway this callback URL: `https://<portal-host>/api/payments/callback/<selcom|clickpesa|azampay>`.
+5. **Walled garden.** On each router allow unauthenticated clients to reach
+   the portal host (and nothing else), e.g. MikroTik:
+   `/ip hotspot walled-garden add dst-host=<portal-host>`.
+6. **Instant disconnect (CoA).** Expired users are kicked off with a RADIUS
+   Disconnect-Request on UDP 3799. MikroTik: `/radius incoming set accept=yes port=3799`,
+   and allow UDP 3799 from the app server to the router.
+7. **SMS (optional).** Set `BEEM_API_KEY`, `BEEM_SECRET_KEY`, `BEEM_SENDER_ID`
+   to text each buyer their voucher code. Leave empty to disable.
 
 ## Key routes
 
@@ -189,22 +237,26 @@ authentication time, only at provisioning time.
 | Command | Schedule | Purpose |
 |---|---|---|
 | `radius:sync-voucher-sessions` | every 5 min | Promotes `unused` → `active` when `radacct` shows the voucher was redeemed; flips `active` → `expired` once the plan's connected-time budget elapses. |
-| `radius:cleanup-expired-sessions` | every 5 min | Deletes `radcheck`/`radreply` rows for any `expired` voucher, so it can never authenticate again. |
+| `radius:cleanup-expired-sessions` | every 5 min | Disconnects still-online expired users (RADIUS Disconnect-Request) and deletes their `radcheck`/`radreply` rows so they can never authenticate again. |
+| `maintenance:prune` | hourly | Marks payments still `pending` after 30 min as `failed`; deletes `radpostauth` logs older than 30 days. |
 | `vouchers:cleanup-expired` | daily 00:10 | Expires vouchers that were never redeemed before their deadline. |
 | `reports:daily-revenue` | daily 06:00 | Emails `ADMIN_REPORT_EMAIL` a revenue/voucher summary for the previous day (skipped if unset). |
 
-Note: none of these can force-disconnect an in-progress session — that needs
-a RADIUS Disconnect-Request/CoA, which isn't universally supported across
-vendors. The NAS itself is what cuts the connection once `Session-Timeout`
-elapses; the scheduled tasks just make sure the credentials can't be reused
-afterwards.
+Disconnect-Request needs the router to accept CoA (see deployment step 6).
+Where it doesn't, the NAS still cuts the connection once `Session-Timeout`
+elapses, and the revoked credentials can't be reused.
 
 ## Security notes
 
 - Site RADIUS shared secrets are encrypted at rest (`Site::$casts['shared_secret'] = 'encrypted'`).
 - Payment webhooks are verified via each gateway's HMAC signature scheme
   inside its driver (`verifyWebhookSignature()`) — never trusted on
-  Content-Type/IP alone.
+  Content-Type/IP alone. An unset secret rejects every webhook, and a
+  callback can only settle a payment started on that same gateway.
+- Each phone number gets at most 3 payment prompts per 10 minutes, so the
+  portal can't be used to spam USSD prompts at someone else's phone.
+- Payment confirmation is atomic: duplicate webhooks issue one voucher.
+- There is no public registration; staff accounts are created by an admin.
 - `/api/payments/initiate` is throttled (6/min); the callback route is
   throttled separately (60/min) since gateways may retry.
 - Vouchers are single-use (one `radcheck` row per voucher code) and

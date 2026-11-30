@@ -119,6 +119,18 @@
                     <x-admin.error :messages="$errors->get('welcome_message')" />
                 </div>
             </div>
+            <div>
+                <x-admin.label value="Portal logo (optional, max 512 KB)" />
+                <div class="flex items-center gap-3">
+                    @if ($logo)
+                        <img src="{{ $logo->temporaryUrl() }}" alt="" class="h-10 w-10 rounded object-contain bg-white">
+                    @elseif ($logo_path)
+                        <img src="{{ Storage::url($logo_path) }}" alt="" class="h-10 w-10 rounded object-contain bg-white">
+                    @endif
+                    <input type="file" wire:model="logo" accept="image/png,image/jpeg,image/webp" class="text-sm text-slate-400">
+                </div>
+                <x-admin.error :messages="$errors->get('logo')" />
+            </div>
             <div class="flex items-center gap-2">
                 <input type="checkbox" wire:model="is_active" id="site_is_active" class="rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-sky-500">
                 <label for="site_is_active" class="text-sm text-slate-300">Active</label>

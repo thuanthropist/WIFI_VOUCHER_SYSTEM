@@ -32,7 +32,7 @@ class AzampayGateway implements PaymentGatewayContract
                 'amount' => (string) $payment->amount,
                 'currency' => $payment->currency,
                 'externalId' => $externalId,
-                'provider' => 'Airtel',
+                'provider' => $this->provider($payment->phone_number),
             ]);
 
         $body = $response->json() ?? [];
@@ -52,7 +52,8 @@ class AzampayGateway implements PaymentGatewayContract
     {
         $signature = $request->header('X-Azampay-Signature');
 
-        if (! $signature) {
+        // An empty secret would let anyone compute a valid HMAC: refuse instead.
+        if (! $signature || blank($this->config['webhook_secret'] ?? null)) {
             return false;
         }
 
@@ -94,6 +95,19 @@ class AzampayGateway implements PaymentGatewayContract
 
             return data_get($response->json(), 'data.accessToken');
         });
+    }
+
+    /** AzamPay needs the customer's network; pick it from the Tanzanian number prefix. */
+    protected function provider(string $phone): string
+    {
+        $prefix = substr($this->normalizePhone($phone), 3, 2);
+
+        return match ($prefix) {
+            '74', '75', '76' => 'Mpesa',
+            '65', '67', '71', '77' => 'Tigo',
+            '61', '62' => 'Halopesa',
+            default => 'Airtel', // 68, 69, 78
+        };
     }
 
     protected function normalizePhone(string $phone): string

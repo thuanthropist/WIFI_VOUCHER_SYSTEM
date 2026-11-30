@@ -51,7 +51,8 @@ class ClickPesaGateway implements PaymentGatewayContract
     {
         $signature = $request->header('X-ClickPesa-Signature') ?? $request->header('X-Webhook-Signature');
 
-        if (! $signature) {
+        // An empty secret would let anyone compute a valid HMAC: refuse instead.
+        if (! $signature || blank($this->config['webhook_secret'] ?? null)) {
             return false;
         }
 

@@ -10,6 +10,7 @@ use App\Models\Voucher;
 use App\Services\PaymentService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -35,6 +36,8 @@ class CaptivePortal extends Component
     public ?string $voucherExpiresAt = null;
 
     public ?string $voucherPlanName = null;
+
+    public ?int $voucherMinutes = null;
 
     public ?string $errorMessage = null;
 
@@ -179,8 +182,12 @@ class CaptivePortal extends Component
 
     public function submitPhone(PaymentService $paymentService): void
     {
-        $this->validate(['phoneNumber' => ['required', 'regex:/^(0|255)[67]\d{8}$/']]);
+        $this->validate(['phoneNumber' => ['required', 'regex:/^(0|255)[67]\d{8}$/']], [
+            'phoneNumber.required' => __('Enter your mobile money number.'),
+            'phoneNumber.regex' => __('Enter a valid number, e.g. 0712345678.'),
+        ]);
 
+        $this->errorMessage = null;
         $plan = $this->selectedPlan;
 
         if (! $plan) {
@@ -198,6 +205,8 @@ class CaptivePortal extends Component
 
             $this->paymentReference = $payment->gateway_reference;
             $this->step = 'processing';
+        } catch (ValidationException $e) {
+            $this->errorMessage = collect($e->errors())->flatten()->first();
         } catch (\Throwable $e) {
             report($e);
             $this->errorMessage = 'We could not reach the payment network. Please try again.';
@@ -229,6 +238,7 @@ class CaptivePortal extends Component
             $this->voucherExpiresAt = optional($payment->voucher->expires_at)
                 ->diffForHumans(null, null, false, 1, Carbon::ROUND);
             $this->voucherPlanName = $payment->voucher->plan?->name;
+            $this->voucherMinutes = $payment->voucher->plan?->duration_minutes;
             // "connecting" auto-submits the voucher to the router on the customer's
             // behalf; confirmConnected() below moves on to the thank-you screen.
             $this->step = 'connecting';
@@ -257,7 +267,7 @@ class CaptivePortal extends Component
     {
         $this->reset([
             'selectedPlanId', 'phoneNumber', 'paymentReference',
-            'voucherCode', 'voucherExpiresAt', 'voucherPlanName',
+            'voucherCode', 'voucherExpiresAt', 'voucherPlanName', 'voucherMinutes',
             'errorMessage', 'showCodeFallback',
         ]);
         $this->step = 'select-plan';
@@ -270,7 +280,11 @@ class CaptivePortal extends Component
      */
     public function lookupVoucher(): void
     {
-        $this->validate(['redeemCode' => 'required|string|min:4|max:20']);
+        $this->validate(['redeemCode' => 'required|string|min:4|max:20'], [
+            'redeemCode.required' => __('Enter your voucher code.'),
+            'redeemCode.min' => __('That code is too short.'),
+            'redeemCode.max' => __('That code is too long.'),
+        ]);
 
         $voucher = Voucher::with('plan')
             // Codes are stored uppercase; a plain where() keeps the unique index usable.

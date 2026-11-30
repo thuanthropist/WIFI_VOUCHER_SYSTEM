@@ -21,6 +21,7 @@ class Site extends Model
         'omada_auth_type',
         'brand_color',
         'welcome_message',
+        'logo_path',
         'nas_identifier',
         'is_active',
     ];

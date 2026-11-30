@@ -59,7 +59,8 @@ class SelcomGateway implements PaymentGatewayContract
     {
         $signature = $request->header('Digest');
 
-        if (! $signature) {
+        // An empty secret would let anyone compute a valid HMAC: refuse instead.
+        if (! $signature || blank($this->config['api_secret'] ?? null)) {
             return false;
         }
 

@@ -7,10 +7,13 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.admin')]
 class Index extends Component
 {
+    use WithFileUploads;
+
     public bool $showModal = false;
 
     public ?int $editingId = null;
@@ -42,6 +45,11 @@ class Index extends Component
     #[Validate('nullable|string|max:160')]
     public string $welcome_message = '';
 
+    #[Validate('nullable|image|mimes:png,jpg,jpeg,webp|max:512')]
+    public $logo = null;
+
+    public ?string $logo_path = null;
+
     public bool $is_active = true;
 
     public function create(): void
@@ -65,6 +73,7 @@ class Index extends Component
         $this->omada_auth_type = (string) $site->omada_auth_type;
         $this->brand_color = (string) $site->brand_color;
         $this->welcome_message = (string) $site->welcome_message;
+        $this->logo_path = $site->logo_path;
         $this->is_active = $site->is_active;
 
         $this->showModal = true;
@@ -90,6 +99,12 @@ class Index extends Component
         $data['omada_auth_type'] = $this->omada_auth_type !== '' ? $this->omada_auth_type : null;
         $data['brand_color'] = $this->brand_color !== '' ? $this->brand_color : null;
         $data['welcome_message'] = $this->welcome_message !== '' ? $this->welcome_message : null;
+        unset($data['logo']);
+
+        // Served from this app's own host, so it loads inside the walled garden.
+        if ($this->logo) {
+            $data['logo_path'] = $this->logo->store('logos', 'public');
+        }
 
         $site = Site::updateOrCreate(['id' => $this->editingId], $data);
         $site->syncRadiusNasEntry();
@@ -105,7 +120,7 @@ class Index extends Component
 
     protected function resetForm(): void
     {
-        $this->reset(['editingId', 'name', 'location', 'radius_nas_ip', 'shared_secret', 'login_url', 'omada_auth_type', 'brand_color', 'welcome_message']);
+        $this->reset(['editingId', 'name', 'location', 'radius_nas_ip', 'shared_secret', 'login_url', 'omada_auth_type', 'brand_color', 'welcome_message', 'logo', 'logo_path']);
         $this->device_vendor = 'mikrotik';
         $this->is_active = true;
         $this->resetErrorBag();

@@ -5,9 +5,13 @@
         <button wire:click="switchLang" type="button" class="absolute top-4 right-4 text-xs font-semibold bg-white/15 ring-1 ring-white/25 rounded-full px-3 py-1 hover:bg-white/25">
             {{ $lang === 'sw' ? 'English' : 'Kiswahili' }}
         </button>
-        <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-4 ring-1 ring-white/25">
-            <x-icon name="wifi" class="w-8 h-8" />
-        </div>
+        @if ($this->site?->logo_path)
+            <img src="{{ Storage::url($this->site->logo_path) }}" alt="{{ $this->site->name }}" class="w-16 h-16 rounded-2xl object-contain bg-white mx-auto mb-4 ring-1 ring-white/25">
+        @else
+            <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-4 ring-1 ring-white/25">
+                <x-icon name="wifi" class="w-8 h-8" />
+            </div>
+        @endif
         <h1 class="text-2xl font-bold tracking-tight">{{ config('app.name') }}</h1>
         <p class="text-sky-100 text-sm mt-1.5 max-w-xs mx-auto">
             @if ($this->site)
@@ -170,8 +174,18 @@
                                 <div class="bg-slate-50 rounded-xl px-4 py-3 mt-5 text-left">
                                     <p class="text-xs text-slate-500">{{ __('Plan') }}</p>
                                     <p class="text-sm font-semibold text-slate-900">{{ $voucherPlanName }}</p>
-                                    <p class="text-xs text-slate-400 mt-1">{{ __('Access valid until :time.', ['time' => $voucherExpiresAt]) }}</p>
                                 </div>
+
+                                @if ($voucherMinutes)
+                                    {{-- Live countdown of the plan's connected time; wire:ignore so Livewire re-renders don't reset it. --}}
+                                    <div wire:ignore class="mt-4" x-data="{ left: {{ $voucherMinutes * 60 }}, t: null }"
+                                        x-init="t = setInterval(() => { if (left > 0) left-- }, 1000)">
+                                        <p class="text-xs text-slate-500">{{ __('Time left') }}</p>
+                                        <p x-show="left > 0" class="font-mono text-3xl font-bold text-slate-900 tabular-nums"
+                                            x-text="[Math.floor(left / 3600), Math.floor(left % 3600 / 60), left % 60].map((n, i) => i ? String(n).padStart(2, '0') : n).join(':')"></p>
+                                        <p x-show="left <= 0" x-cloak class="text-sm text-rose-600 font-medium">{{ __('Your time is up. Buy another voucher to keep browsing.') }}</p>
+                                    </div>
+                                @endif
 
                                 <button wire:click="toggleCodeFallback" type="button" class="block mx-auto text-xs text-slate-400 hover:text-slate-600 underline mt-4">
                                     {{ __('Trouble connecting? Show my access code') }}

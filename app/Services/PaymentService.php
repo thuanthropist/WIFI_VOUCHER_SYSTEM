@@ -7,7 +7,9 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Site;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class PaymentService
@@ -22,6 +24,19 @@ class PaymentService
      */
     public function initiate(string $phoneNumber, Plan $plan, ?Site $site = null): Payment
     {
+        // Stop anyone spamming USSD prompts at someone else's phone: 3 prompts per number per 10 minutes.
+        $key = 'pay-prompt:'.substr(preg_replace('/\D/', '', $phoneNumber), -9);
+
+        if (RateLimiter::tooManyAttempts($key, 3)) {
+            throw ValidationException::withMessages([
+                'phone_number' => __('Too many payment requests for this number. Try again in :minutes minutes.', [
+                    'minutes' => (int) ceil(RateLimiter::availableIn($key) / 60),
+                ]),
+            ]);
+        }
+
+        RateLimiter::hit($key, 600);
+
         $gatewayName = $this->gateways->getDefaultDriver();
 
         $payment = Payment::create([
@@ -60,7 +75,10 @@ class PaymentService
 
         $data = $gateway->parseCallback($request);
 
-        $payment = Payment::where('gateway_reference', $data['reference'])->firstOrFail();
+        // A callback may only settle payments that were started on that same gateway.
+        $payment = Payment::where('gateway_reference', $data['reference'])
+            ->where('gateway', $gatewayName)
+            ->firstOrFail();
 
         if ($data['status'] === 'confirmed') {
             if ($payment->markConfirmed($data['transaction_id'])) {

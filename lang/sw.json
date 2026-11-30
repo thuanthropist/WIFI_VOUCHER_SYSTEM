@@ -45,5 +45,13 @@
     "This code can no longer be used — buy a new voucher to get connected.": "Namba hii haitumiki tena — nunua vocha mpya ili uunganishwe.",
     "Check another code": "Angalia namba nyingine",
     "Need help?": "Unahitaji msaada?",
+    "Enter your mobile money number.": "Weka namba yako ya simu ya malipo.",
+    "Enter a valid number, e.g. 0712345678.": "Weka namba sahihi, mfano 0712345678.",
+    "Enter your voucher code.": "Weka namba ya vocha yako.",
+    "That code is too short.": "Namba hiyo ni fupi mno.",
+    "That code is too long.": "Namba hiyo ni ndefu mno.",
+    "Too many payment requests for this number. Try again in :minutes minutes.": "Maombi mengi ya malipo kwa namba hii. Jaribu tena baada ya dakika :minutes.",
+    "Time left": "Muda uliobaki",
+    "Your time is up. Buy another voucher to keep browsing.": "Muda wako umekwisha. Nunua vocha nyingine kuendelea.",
     "Your WiFi code: :code (:plan). Use it as username and password. Valid until :time.": "Namba yako ya WiFi: :code (:plan). Itumie kama username na password. Inaisha :time."
 }
