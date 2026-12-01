@@ -68,6 +68,8 @@ Route::prefix('super')->name('super.')->group(function () {
         Route::get('/', \App\Livewire\Super\Dashboard::class)->name('dashboard');
         Route::get('businesses', \App\Livewire\Super\Tenants::class)->name('tenants');
         Route::get('audit', \App\Livewire\Super\AuditLog::class)->name('audit');
+        Route::get('plans', \App\Livewire\Super\Plans::class)->name('plans');
+        Route::get('invoices', \App\Livewire\Super\Invoices::class)->name('invoices');
     });
 });
 

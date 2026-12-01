@@ -16,6 +16,8 @@
             $nav = [
                 ['super.dashboard', 'Dashboard', 'chart'],
                 ['super.tenants', 'Businesses', 'building'],
+                ['super.invoices', 'Invoices', 'currency'],
+                ['super.plans', 'Plans', 'ticket'],
                 ['super.audit', 'Audit log', 'key'],
             ];
             $current = collect($nav)->first(fn ($l) => request()->routeIs($l[0]))[1] ?? 'Control center';

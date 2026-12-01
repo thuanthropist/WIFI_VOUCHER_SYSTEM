@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ class Tenant extends Model
 
     protected static ?Tenant $current = null;
 
-    protected $fillable = ['name', 'slug', 'phone', 'status', 'paid_until', 'is_platform', 'gateway', 'gateway_config'];
+    protected $fillable = ['name', 'slug', 'phone', 'status', 'paid_until', 'subscription_plan_id', 'is_platform', 'gateway', 'gateway_config'];
 
     protected $hidden = ['gateway_config'];
 
@@ -63,9 +64,36 @@ class Tenant extends Model
         return max(1, Site::withoutGlobalScopes()->where('tenant_id', $this->id)->where('is_active', true)->count());
     }
 
+    public function pricePerSite(): int
+    {
+        return (int) ($this->plan?->price_per_site ?? config('services.subscription.price_per_site'));
+    }
+
     public function monthlyFee(): float
     {
-        return $this->billableSites() * (float) config('services.subscription.price_per_site');
+        return $this->billableSites() * $this->pricePerSite();
+    }
+
+    /** Whether the plan's site limit allows one more site. */
+    public function canAddSite(): bool
+    {
+        $max = $this->plan?->max_sites;
+
+        return ! $max || Site::withoutGlobalScopes()->where('tenant_id', $this->id)->count() < $max;
+    }
+
+    /** The unpaid invoice for the next month, created at today's fee if there is none. */
+    public function openInvoice(): TenantInvoice
+    {
+        return $this->invoices()->where('status', 'open')->latest('id')->first()
+            ?? $this->invoices()->create([
+                'subscription_plan_id' => $this->subscription_plan_id,
+                'sites_count' => $this->billableSites(),
+                'amount' => $this->monthlyFee(),
+                'currency' => 'TZS',
+                'status' => 'open',
+                'due_at' => $this->paid_until && $this->paid_until->isFuture() ? $this->paid_until : now(),
+            ]);
     }
 
     /** Adds one month from whichever is later: now or the current paid_until. */
@@ -88,11 +116,14 @@ class Tenant extends Model
                 $slug = "{$base}-{$i}";
             }
 
+            $plan = SubscriptionPlan::default();
+
             $tenant = static::create([
                 'name' => $business,
                 'slug' => $slug,
                 'phone' => $phone,
-                'paid_until' => now()->addDays($trialDays ?? config('services.subscription.trial_days')),
+                'subscription_plan_id' => $plan?->id,
+                'paid_until' => now()->addDays($trialDays ?? $plan?->trial_days ?? config('services.subscription.trial_days')),
             ]);
 
             $user = User::create([
@@ -107,6 +138,11 @@ class Tenant extends Model
 
             return $user;
         });
+    }
+
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id');
     }
 
     public function sites(): HasMany

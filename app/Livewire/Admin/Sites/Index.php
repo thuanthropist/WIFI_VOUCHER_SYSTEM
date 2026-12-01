@@ -94,6 +94,12 @@ class Index extends Component
     {
         $this->validate(['radius_nas_ip' => ['required', 'ip', \Illuminate\Validation\Rule::unique('sites', 'radius_nas_ip')->ignore($this->editingId)]]);
         $data = $this->validate();
+
+        if (! $this->editingId && ! \App\Models\Tenant::current()->canAddSite()) {
+            $this->addError('name', 'Your plan allows '.\App\Models\Tenant::current()->plan->max_sites.' site(s). Ask us to upgrade your plan to add more.');
+
+            return;
+        }
         $data['is_active'] = $this->is_active;
         $data['location'] = $this->location !== '' ? $this->location : null;
         $data['login_url'] = $this->login_url !== '' ? $this->login_url : null;

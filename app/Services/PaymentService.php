@@ -63,16 +63,15 @@ class PaymentService
         return $payment;
     }
 
-    /** A tenant pays the platform its monthly fee (active sites × price) via the platform's own gateway. */
-    public function initiateSubscription(Tenant $tenant, string $phoneNumber): TenantInvoice
+    /** A tenant pays an open subscription invoice by mobile money, through the platform's own gateway. */
+    public function payInvoice(TenantInvoice $invoice, string $phoneNumber): TenantInvoice
     {
+        abort_unless($invoice->status === 'open', 422, 'This invoice is not open.');
+
         $this->limitPrompts($phoneNumber);
 
-        $invoice = TenantInvoice::create([
-            'tenant_id' => $tenant->id,
-            'sites_count' => $tenant->billableSites(),
-            'amount' => $tenant->monthlyFee(),
-            'currency' => 'TZS',
+        // Each prompt gets a fresh reference, so a late webhook for an older prompt still finds this invoice by its newest one only.
+        $invoice->update([
             'phone_number' => $phoneNumber,
             'gateway' => $this->gateways->getDefaultDriver(),
             'gateway_reference' => (string) Str::uuid(),
@@ -122,8 +121,8 @@ class PaymentService
             if ($record->markConfirmed($data['transaction_id']) && $payment) {
                 GenerateVoucherJob::dispatch($payment);
             }
-        } elseif ($data['status'] === 'failed' && $record->status === 'pending') {
-            $payment ? $payment->markFailed() : $record->update(['status' => 'failed']);
+        } elseif ($data['status'] === 'failed' && $payment) {
+            $payment->markFailed(); // a failed invoice prompt just leaves the invoice open to try again
         }
 
         return $record;

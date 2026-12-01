@@ -1,7 +1,7 @@
 <form wire:submit="register" class="space-y-4">
     <div>
         <h2 class="text-lg font-semibold text-gray-900">Anzisha biashara yako ya WiFi</h2>
-        <p class="text-sm text-gray-500">Start selling WiFi vouchers. Free for {{ config('services.subscription.trial_days') }} days, then {{ number_format(config('services.subscription.price_per_site')) }} TZS per router per month. Customer payments go straight to your own mobile money account.</p>
+        <p class="text-sm text-gray-500">Start selling WiFi vouchers. @php $plan = \App\Models\SubscriptionPlan::default(); @endphp Free for {{ $plan?->trial_days ?? config('services.subscription.trial_days') }} days, then {{ number_format($plan?->price_per_site ?? config('services.subscription.price_per_site')) }} TZS per router per month. Customer payments go straight to your own mobile money account.</p>
     </div>
 
     @foreach ([

@@ -1,6 +1,6 @@
 <div>
     <div class="flex items-center justify-between mb-6">
-        <p class="text-sm text-stone-500">Every WiFi business on the platform. Monthly fee: {{ number_format(config('services.subscription.price_per_site')) }} TZS per active site.</p>
+        <p class="text-sm text-stone-500">Every WiFi business on the platform: its plan, sites, sales and subscription.</p>
         <button wire:click="openCreate" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-semibold rounded-lg px-4 py-2">
             <x-icon name="plus" class="w-4 h-4" /> New business
         </button>
@@ -11,6 +11,7 @@
             <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wide">
                 <tr>
                     <th class="text-left px-4 py-3">Business</th>
+                    <th class="text-left px-4 py-3">Plan</th>
                     <th class="text-right px-4 py-3">Sites</th>
                     <th class="text-right px-4 py-3">Sales this month</th>
                     <th class="text-left px-4 py-3">Gateway</th>
@@ -26,6 +27,17 @@
                             {{ $tenant->name }}
                             <span class="block text-xs text-slate-500 font-normal">{{ $tenant->phone }} · joined {{ $tenant->created_at->format('d M Y') }}</span>
                         </td>
+                        <td class="px-4 py-3">
+                            @if ($tenant->is_platform)
+                                <span class="text-stone-500">—</span>
+                            @else
+                                <select wire:change="changePlan({{ $tenant->id }}, $event.target.value)" class="bg-stone-800 border-stone-700 rounded text-xs text-stone-200 py-1">
+                                    @foreach ($plans as $plan)
+                                        <option value="{{ $plan->id }}" @selected($plan->id === $tenant->subscription_plan_id)>{{ $plan->name }}</option>
+                                    @endforeach
+                                </select>
+                            @endif
+                        </td>
                         <td class="px-4 py-3 text-right text-slate-300">{{ $sites[$tenant->id] ?? 0 }}</td>
                         <td class="px-4 py-3 text-right text-slate-300">{{ number_format($sales[$tenant->id] ?? 0) }}</td>
                         <td class="px-4 py-3 text-slate-300 capitalize">{{ $tenant->is_platform ? 'platform' : ($tenant->gateway ?? 'not set') }}</td>
@@ -38,6 +50,7 @@
                         <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
                             <button wire:click="openAsOwner({{ $tenant->id }})" wire:confirm="Open {{ $tenant->name }}'s admin panel as its owner? This is logged." type="button" class="text-amber-400 hover:text-amber-300 text-sm font-medium">Open as owner</button>
                             @unless ($tenant->is_platform)
+                                <button wire:click="issueInvoice({{ $tenant->id }})" type="button" class="text-stone-300 hover:text-white text-sm font-medium">Invoice</button>
                                 <button wire:click="extend({{ $tenant->id }})" wire:confirm="Add one month to {{ $tenant->name }}?" type="button" class="text-sky-400 hover:text-sky-300 text-sm font-medium">+1 month</button>
                                 <button wire:click="toggleSuspended({{ $tenant->id }})" type="button" class="text-rose-400 hover:text-rose-300 text-sm font-medium">{{ $tenant->status === 'active' ? 'Suspend' : 'Reactivate' }}</button>
                             @endunless

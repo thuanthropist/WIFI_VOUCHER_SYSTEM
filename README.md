@@ -24,10 +24,16 @@ Many WiFi businesses (tenants) run on one installation:
 - **Customer money goes straight to the owner**: each owner enters their own
   Selcom / ClickPesa / AzamPay keys in Settings. The platform's `.env` keys
   are never used for an owner's customers; an owner without a gateway can't sell.
-- **Subscription per site**: owners pay `SUBSCRIPTION_PRICE_PER_SITE` (default
-  10,000 TZS) × active sites per month from Billing, through the platform's
-  own `.env` gateway. After `paid_until` plus 3 days' grace the portal stops
-  selling (sold vouchers keep working) until they pay.
+- **Subscription plans** (Control center > Plans): price per site per month,
+  site limit and free trial. New sign-ups get the first offered plan; the
+  super admin can move a business to another plan.
+- **Invoices**: `billing:invoices` (daily 08:00) raises next month's invoice a
+  week before `paid_until` (active sites × plan price) and reminds the owner
+  by SMS/email every 3 days until paid. Owners pay from Billing by mobile money
+  through the platform's own `.env` gateway; the super admin can also mark an
+  invoice paid by hand (cash/bank, with a note), change its amount, void it or
+  send a reminder. Paying adds one month. After `paid_until` plus 3 days' grace
+  the portal stops selling (sold vouchers keep working) until they pay.
 - **Platform owner's own WiFi business**: the tenant with `is_platform`
   (existing data after migrating, or the seeded one) uses the `.env` gateway
   and is never billed.

@@ -4,6 +4,7 @@ namespace App\Livewire\Super;
 
 use App\Models\Payment;
 use App\Models\Site;
+use App\Models\SubscriptionPlan;
 use App\Models\SuperAuditLog;
 use App\Models\Tenant;
 use App\Models\User;
@@ -64,6 +65,23 @@ class Tenants extends Component
         SuperAuditLog::record('tenant.extended', $tenant, ['paid_until' => $tenant->paid_until->toDateString()]);
     }
 
+    public function changePlan(int $tenantId, int $planId): void
+    {
+        $tenant = Tenant::findOrFail($tenantId);
+        $plan = SubscriptionPlan::findOrFail($planId);
+        $tenant->update(['subscription_plan_id' => $plan->id]);
+        SuperAuditLog::record('tenant.plan_changed', $tenant, ['plan' => $plan->name]);
+    }
+
+    /** Raises (or shows) the open invoice for next month at today's sites × plan price. */
+    public function issueInvoice(int $tenantId): void
+    {
+        $tenant = Tenant::findOrFail($tenantId);
+        $invoice = $tenant->openInvoice();
+        SuperAuditLog::record('invoice.issued', $tenant, ['invoice' => $invoice->id, 'amount' => (int) $invoice->amount]);
+        session()->flash('status', "Invoice #{$invoice->id} for {$tenant->name}: ".number_format($invoice->amount).' TZS. Find it under Invoices.');
+    }
+
     public function toggleSuspended(int $tenantId): void
     {
         $tenant = Tenant::findOrFail($tenantId);
@@ -104,6 +122,7 @@ class Tenants extends Component
 
         return view('livewire.super.tenants', [
             'tenants' => Tenant::orderByDesc('created_at')->get(),
+            'plans' => SubscriptionPlan::orderBy('sort_order')->orderBy('id')->get(),
             'sites' => $sites,
             'sales' => $sales,
         ]);

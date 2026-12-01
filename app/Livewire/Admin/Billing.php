@@ -3,13 +3,12 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Tenant;
-use App\Models\TenantInvoice;
 use App\Services\PaymentService;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-/** The owner's platform subscription: what they owe (active sites × price) and paying it by mobile money. */
+/** The owner's platform subscription: plan, open invoice, paying by mobile money, history. */
 #[Layout('layouts.admin')]
 class Billing extends Component
 {
@@ -26,12 +25,13 @@ class Billing extends Component
         $this->phone = (string) Tenant::current()->phone;
     }
 
+    /** Pays the open invoice (creating one for next month if none is open). */
     public function pay(PaymentService $payments): void
     {
         $this->validate(['phone' => ['required', 'regex:/^(0|255)[67]\d{8}$/']]);
 
         try {
-            $invoice = $payments->initiateSubscription(Tenant::current(), $this->phone);
+            $invoice = $payments->payInvoice(Tenant::current()->openInvoice(), $this->phone);
             $this->pendingInvoiceId = $invoice->id;
             $this->message = 'Check your phone and approve the payment prompt.';
         } catch (ValidationException $e) {
@@ -42,27 +42,26 @@ class Billing extends Component
         }
     }
 
-    /** Polled while an invoice is pending. */
+    /** Polled while a payment prompt is out. */
     public function checkInvoice(): void
     {
-        $invoice = $this->pendingInvoiceId ? TenantInvoice::where('tenant_id', Tenant::currentId())->find($this->pendingInvoiceId) : null;
+        $invoice = $this->pendingInvoiceId ? Tenant::current()->invoices()->find($this->pendingInvoiceId) : null;
 
-        if ($invoice?->status === 'confirmed') {
+        if ($invoice?->status === 'paid') {
             $this->pendingInvoiceId = null;
             $this->message = 'Payment received. Thank you!';
-        } elseif ($invoice?->status === 'failed') {
-            $this->pendingInvoiceId = null;
-            $this->message = 'The payment was not completed.';
         }
     }
 
     public function render()
     {
-        $tenant = Tenant::current()->fresh();
+        $tenant = Tenant::current()->fresh('plan');
 
         return view('livewire.admin.billing', [
             'tenant' => $tenant,
-            'invoices' => $tenant->invoices()->latest()->limit(12)->get(),
+            'open' => $tenant->invoices()->where('status', 'open')->latest('id')->first(),
+            'invoices' => $tenant->invoices()->where('status', '!=', 'open')->latest('id')->limit(12)->get(),
+            'sitesUsed' => \App\Models\Site::count(),
         ]);
     }
 }

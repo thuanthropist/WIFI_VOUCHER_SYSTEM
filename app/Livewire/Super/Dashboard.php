@@ -23,13 +23,13 @@ class Dashboard extends Component
             'newThisMonth' => $owners->where('created_at', '>=', $monthStart)->count(),
             // Expected monthly income if every selling owner renews at today's site count.
             'expectedMonthly' => $owners->filter->canSell()->sum(fn (Tenant $t) => $t->monthlyFee()),
-            'subscriptionIncome' => TenantInvoice::where('status', 'confirmed')->where('paid_at', '>=', $monthStart)->sum('amount'),
+            'subscriptionIncome' => TenantInvoice::where('status', 'paid')->where('paid_at', '>=', $monthStart)->sum('amount'),
             'customerSales' => Payment::withoutGlobalScopes()->where('status', 'confirmed')->where('paid_at', '>=', $monthStart)->sum('amount'),
             'attention' => $owners
                 ->filter(fn (Tenant $t) => ! $t->canSell() || $t->paid_until?->lt(now()->addDays(7)))
                 ->sortBy('paid_until')
                 ->values(),
-            'recentInvoices' => TenantInvoice::with('tenant')->where('status', 'confirmed')->latest('paid_at')->limit(8)->get(),
+            'recentInvoices' => TenantInvoice::with('tenant')->where('status', 'paid')->latest('paid_at')->limit(8)->get(),
         ]);
     }
 }
