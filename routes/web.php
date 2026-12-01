@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('portal.home'));
 
+// WiFi owners sign up for the platform (free trial, then a monthly fee per site).
+Route::middleware(['guest', 'throttle:5,1'])->get('/signup', \App\Livewire\Signup::class)->name('signup');
+
 // Captive portal: the page a site's router redirects unauthenticated
 // clients to. The router is expected to append ?site=<radius_nas_ip> (or
 // the numeric Site id) so the correct plan list / branding can be shown.
@@ -32,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'tenant'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboard::class)->name('dashboard');
     Route::get('/plans', AdminPlans::class)->name('plans.index');
     Route::get('/sites', AdminSites::class)->name('sites.index');
@@ -48,7 +51,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::middleware('admin')->group(function () {
         Route::get('/users', AdminUsers::class)->name('users.index');
         Route::get('/settings', AdminSettings::class)->name('settings.index');
+        Route::get('/billing', \App\Livewire\Admin\Billing::class)->name('billing');
     });
+
+    Route::middleware('platform')->get('/platform/tenants', \App\Livewire\Admin\Platform\Tenants::class)->name('platform.tenants');
 });
 
 require __DIR__.'/auth.php';

@@ -90,9 +90,12 @@ class OperationsTest extends TestCase
 
     public function test_print_page_shows_codes_with_qr_and_portal_opens_code_from_qr(): void
     {
+        $user = User::factory()->create();
+        \App\Models\Tenant::setCurrent($user->tenant); // voucher belongs to the user's business
         $voucher = $this->voucher();
+        \App\Models\Tenant::setCurrent(null);
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($user)
             ->get(route('admin.vouchers.print', ['codes' => $voucher->code]))
             ->assertOk()
             ->assertSee($voucher->code)

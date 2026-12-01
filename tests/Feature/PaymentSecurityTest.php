@@ -95,11 +95,14 @@ class PaymentSecurityTest extends TestCase
 
     public function test_portal_shows_swahili_validation_and_site_logo(): void
     {
+        $tenant = \App\Models\Tenant::create(['name' => 'Cafe WiFi', 'slug' => 'cafe', 'is_platform' => true]);
+        \App\Models\Tenant::setCurrent($tenant);
         $site = Site::create([
             'name' => 'Cafe', 'radius_nas_ip' => '10.0.0.1', 'shared_secret' => 'x',
             'device_vendor' => 'mikrotik', 'logo_path' => 'logos/cafe.png', 'brand_color' => '#123456',
         ]);
         $plan = $this->plan();
+        \App\Models\Tenant::setCurrent(null);
 
         Livewire::test(CaptivePortal::class, ['site' => '10.0.0.1'])
             ->assertSee('/storage/logos/cafe.png')

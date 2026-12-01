@@ -8,6 +8,7 @@ use App\Models\RadCheck;
 use App\Models\RadReply;
 use App\Models\Setting;
 use App\Models\Site;
+use App\Models\Tenant;
 use App\Models\Voucher;
 use App\Services\Sms;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -31,6 +32,19 @@ class GenerateVoucherJob implements ShouldQueue
 
     public function handle(): void
     {
+        // Settings and new rows must belong to the payment's owner, not whoever ran the job.
+        $previous = Tenant::current();
+        Tenant::setCurrent($this->payment->tenant);
+
+        try {
+            $this->generate();
+        } finally {
+            Tenant::setCurrent($previous);
+        }
+    }
+
+    protected function generate(): void
+    {
         if ($this->payment->voucher()->exists()) {
             return;
         }
@@ -41,6 +55,7 @@ class GenerateVoucherJob implements ShouldQueue
 
         $voucher = DB::transaction(function () use ($plan, $site, $code) {
             return Voucher::create([
+                'tenant_id' => $this->payment->tenant_id,
                 'code' => $code,
                 'radius_username' => $code,
                 'radius_password' => $code,

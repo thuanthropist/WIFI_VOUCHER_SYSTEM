@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * A WiFi business on the platform. Tenant::current() is the tenant whose data
+ * queries are limited to (set per request by SetCurrentTenant, by the portal
+ * from its site, and by jobs from their payment). Null = no limit (console).
+ */
+class Tenant extends Model
+{
+    /** Days a tenant keeps selling after paid_until before the portal stops. */
+    public const GRACE_DAYS = 3;
+
+    protected static ?Tenant $current = null;
+
+    protected $fillable = ['name', 'slug', 'phone', 'status', 'paid_until', 'is_platform', 'gateway', 'gateway_config'];
+
+    protected $hidden = ['gateway_config'];
+
+    protected function casts(): array
+    {
+        return [
+            'paid_until' => 'datetime',
+            'is_platform' => 'boolean',
+            'gateway_config' => 'encrypted:array',
+        ];
+    }
+
+    public static function current(): ?self
+    {
+        return static::$current;
+    }
+
+    public static function currentId(): ?int
+    {
+        return static::$current?->id;
+    }
+
+    public static function setCurrent(?self $tenant): void
+    {
+        static::$current = $tenant;
+    }
+
+    /** Can this tenant's portal sell vouchers right now? */
+    public function canSell(): bool
+    {
+        if ($this->status !== 'active') {
+            return false;
+        }
+
+        return $this->is_platform
+            || ($this->paid_until && $this->paid_until->copy()->addDays(self::GRACE_DAYS)->isFuture());
+    }
+
+    public function billableSites(): int
+    {
+        return max(1, Site::withoutGlobalScopes()->where('tenant_id', $this->id)->where('is_active', true)->count());
+    }
+
+    public function monthlyFee(): float
+    {
+        return $this->billableSites() * (float) config('services.subscription.price_per_site');
+    }
+
+    /** Adds one month from whichever is later: now or the current paid_until. */
+    public function extendOneMonth(): void
+    {
+        $from = $this->paid_until && $this->paid_until->isFuture() ? $this->paid_until : now();
+        $this->update(['paid_until' => $from->copy()->addMonth()]);
+    }
+
+    public function sites(): HasMany
+    {
+        return $this->hasMany(Site::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(TenantInvoice::class);
+    }
+}

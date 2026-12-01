@@ -92,6 +92,7 @@ class Index extends Component
 
     public function save(): void
     {
+        $this->validate(['radius_nas_ip' => ['required', 'ip', \Illuminate\Validation\Rule::unique('sites', 'radius_nas_ip')->ignore($this->editingId)]]);
         $data = $this->validate();
         $data['is_active'] = $this->is_active;
         $data['location'] = $this->location !== '' ? $this->location : null;

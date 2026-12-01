@@ -12,6 +12,27 @@ Adding a new hardware brand means adding one `device_vendor` case for RADIUS
 reply attributes ([GenerateVoucherJob.php](app/Jobs/GenerateVoucherJob.php)) —
 never a new vendor SDK integration.
 
+## Platform (multi-tenant SaaS)
+
+Many WiFi businesses (tenants) run on one installation:
+
+- **Sign up** at `/signup`: creates the business and its admin with a free
+  trial (`SUBSCRIPTION_TRIAL_DAYS`, default 14). The admin adds staff under Users.
+- **Isolation**: sites, plans, vouchers, payments, users and settings carry a
+  `tenant_id`; the `BelongsToTenant` trait limits every query to the signed-in
+  owner's business. RADIUS tables are shared, so router IPs are unique platform-wide.
+- **Customer money goes straight to the owner**: each owner enters their own
+  Selcom / ClickPesa / AzamPay keys in Settings. The platform's `.env` keys
+  are never used for an owner's customers; an owner without a gateway can't sell.
+- **Subscription per site**: owners pay `SUBSCRIPTION_PRICE_PER_SITE` (default
+  10,000 TZS) × active sites per month from Billing, through the platform's
+  own `.env` gateway. After `paid_until` plus 3 days' grace the portal stops
+  selling (sold vouchers keep working) until they pay.
+- **Platform owner**: the tenant with `is_platform` (existing data after
+  migrating, or the seeded one) uses the `.env` gateway and is never billed.
+  Users with `is_platform_admin` see **Businesses** to extend or suspend owners.
+- **Portal**: `?site=<router IP>` picks the owner's plans, name, logo and colours.
+
 ## Architecture
 
 ```

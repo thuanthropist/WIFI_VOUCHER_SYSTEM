@@ -12,7 +12,7 @@
                 <x-icon name="wifi" class="w-8 h-8" />
             </div>
         @endif
-        <h1 class="text-2xl font-bold tracking-tight">{{ config('app.name') }}</h1>
+        <h1 class="text-2xl font-bold tracking-tight">{{ $this->tenant?->name ?? config('app.name') }}</h1>
         <p class="text-sky-100 text-sm mt-1.5 max-w-xs mx-auto">
             @if ($this->site)
                 {{ __('Connecting at') }} <span class="font-semibold text-white">{{ $this->site->name }}</span>
@@ -46,7 +46,9 @@
                 <div class="p-6">
                     @if ($activeTab === 'buy')
                         {{-- ============ STEP: select-plan ============ --}}
-                        @if ($step === 'select-plan')
+                        @if ($step === 'select-plan' && $this->tenant && ! $this->tenant->canSell())
+                            <p class="text-center text-sm text-slate-500 py-10">{{ __('This WiFi service is temporarily unavailable. Please contact the owner.') }}</p>
+                        @elseif ($step === 'select-plan')
                             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">{{ __('Choose a plan') }}</p>
                             <div class="space-y-2.5">
                                 @php $bestId = $this->bestValuePlanId; @endphp
@@ -170,7 +172,7 @@
                                 </div>
                                 <p class="font-bold text-xl text-slate-900">{{ __("You're connected!") }}</p>
                                 <p class="text-sm text-slate-500 mt-1.5">
-                                    {{ __('Thank you for choosing :app — enjoy your :plan access.', ['app' => config('app.name'), 'plan' => $voucherPlanName]) }}
+                                    {{ __('Thank you for choosing :app — enjoy your :plan access.', ['app' => $this->tenant?->name ?? config('app.name'), 'plan' => $voucherPlanName]) }}
                                 </p>
                                 <p class="text-sm text-sky-600 font-medium mt-1">Asante kwa kutumia huduma yetu! &#127881;</p>
 

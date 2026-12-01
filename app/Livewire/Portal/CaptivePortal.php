@@ -6,6 +6,7 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Setting;
 use App\Models\Site;
+use App\Models\Tenant;
 use App\Models\Voucher;
 use App\Services\PaymentService;
 use Carbon\Carbon;
@@ -74,15 +75,22 @@ class CaptivePortal extends Component
     /** sw | en — portal language, toggled by the customer. */
     public string $lang = 'sw';
 
+    /** The WiFi owner this portal sells for, taken from the site (or the only tenant). */
+    public ?int $tenantId = null;
+
     public function mount(?string $site = null): void
     {
+        if ($site) {
+            $found = Site::where('radius_nas_ip', $site)->first() ?? Site::find($site);
+            $this->siteId = $found?->id;
+            $this->tenantId = $found?->tenant_id;
+        }
+
+        $this->tenantId ??= Tenant::count() === 1 ? Tenant::value('id') : null;
+        Tenant::setCurrent($this->tenantId ? Tenant::find($this->tenantId) : null);
+
         $this->lang = Setting::get('portal_locale', 'sw') === 'en' ? 'en' : 'sw';
         app()->setLocale($this->lang);
-
-        if ($site) {
-            $this->siteId = Site::where('radius_nas_ip', $site)->value('id')
-                ?? Site::find($site)?->id;
-        }
 
         if (strlen($code = (string) request()->query('code')) >= 4) {
             $this->activeTab = 'redeem';
@@ -103,6 +111,7 @@ class CaptivePortal extends Component
     /** Runs on every Livewire request after state is restored, so dates and messages use the chosen language. */
     public function hydrate(): void
     {
+        Tenant::setCurrent($this->tenantId ? Tenant::find($this->tenantId) : null);
         app()->setLocale($this->lang);
     }
 
@@ -123,14 +132,20 @@ class CaptivePortal extends Component
         return null;
     }
 
+    public function getTenantProperty(): ?Tenant
+    {
+        return Tenant::current();
+    }
+
+    /** No known owner (several tenants and no ?site=) means nothing to sell: never mix owners' plans. */
     public function getPlansProperty(): Collection
     {
-        return Plan::where('is_active', true)->orderBy('price')->get();
+        return $this->tenantId ? Plan::where('is_active', true)->orderBy('price')->get() : collect();
     }
 
     public function getSelectedPlanProperty(): ?Plan
     {
-        return $this->selectedPlanId ? Plan::find($this->selectedPlanId) : null;
+        return $this->selectedPlanId && $this->tenantId ? Plan::find($this->selectedPlanId) : null;
     }
 
     public function getSiteProperty(): ?Site

@@ -22,6 +22,8 @@ class Dashboard extends Component
     public function render()
     {
         $today = Carbon::today();
+        // radacct is shared by all owners; keep only sessions on this owner's routers.
+        $nasIps = \App\Models\Site::pluck('radius_nas_ip');
 
         $confirmed = Payment::query()->where('status', 'confirmed');
 
@@ -96,10 +98,10 @@ class Dashboard extends Component
             'revenueToday' => $revenueToday,
             'revenueThisWeek' => $revenueThisWeek,
             'revenueThisMonth' => $revenueThisMonth,
-            'activeSessionsCount' => RadAcct::active()->count(),
+            'activeSessionsCount' => RadAcct::active()->whereIn('nasipaddress', $nasIps)->count(),
             'vouchersIssuedToday' => Voucher::whereDate('created_at', $today)->count(),
             'pendingPaymentsToday' => Payment::where('status', 'pending')->whereDate('created_at', $today)->count(),
-            'activeSessions' => RadAcct::active()->latest('acctstarttime')->limit(8)->get(),
+            'activeSessions' => RadAcct::active()->whereIn('nasipaddress', $nasIps)->latest('acctstarttime')->limit(8)->get(),
             'chart' => $chart,
             'chartMax' => max(1.0, (float) $chart->max('total')),
             'chartPath' => $this->buildSmoothAreaPath($chart->pluck('total')->all()),

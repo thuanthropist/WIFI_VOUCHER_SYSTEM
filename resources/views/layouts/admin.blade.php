@@ -27,6 +27,8 @@
                 'Administration' => array_filter([
                     auth()->user()->isAdmin() ? ['route' => 'admin.users.index', 'label' => 'Users', 'icon' => 'users'] : null,
                     auth()->user()->isAdmin() ? ['route' => 'admin.settings.index', 'label' => 'Settings', 'icon' => 'settings'] : null,
+                    auth()->user()->isAdmin() ? ['route' => 'admin.billing', 'label' => 'Billing', 'icon' => 'card'] : null,
+                    auth()->user()->is_platform_admin ? ['route' => 'admin.platform.tenants', 'label' => 'Businesses', 'icon' => 'building'] : null,
                 ]),
             ];
             $allLinks = collect($navGroups)->flatten(1);
@@ -150,6 +152,21 @@
                     </div>
                 </header>
 
+                @php $tenant = \App\Models\Tenant::current(); @endphp
+                @if ($tenant && ! $tenant->is_platform && (! $tenant->canSell() || $tenant->paid_until?->lt(now()->addDays(5))))
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.billing') : '#' }}" class="block bg-amber-500/10 border-b border-amber-500/30 text-amber-300 text-sm px-6 py-2">
+                        @if (! $tenant->canSell())
+                            Your subscription has ended and the portal is not selling. Pay in Billing to reopen it.
+                        @else
+                            Your subscription ends {{ $tenant->paid_until->diffForHumans() }}. Pay in Billing to keep your portal selling.
+                        @endif
+                    </a>
+                @endif
+                @if ($tenant && ! $tenant->is_platform && ! $tenant->gateway)
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.settings.index') : '#' }}" class="block bg-sky-500/10 border-b border-sky-500/30 text-sky-300 text-sm px-6 py-2">
+                        Set up your mobile money gateway in Settings so customers can pay you.
+                    </a>
+                @endif
                 <main class="flex-1 p-4 md:p-6 max-w-[1600px] w-full mx-auto">
                     {{ $slot }}
                 </main>

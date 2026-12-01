@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Plan;
 use App\Models\Site;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -14,6 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // The platform owner's own WiFi business: uses the .env gateway and is never billed.
+        $tenant = Tenant::firstOrCreate(['slug' => 'main'], ['name' => config('app.name'), 'is_platform' => true]);
+        Tenant::setCurrent($tenant);
+
         User::firstOrCreate(
             ['email' => 'admin@wifi-billing.local'],
             [
@@ -23,7 +28,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
                 'is_active' => true,
             ]
-        );
+        )->forceFill(['is_platform_admin' => true])->save();
 
         $plans = [
             ['name' => '1 Hour', 'price' => 500, 'duration_minutes' => 60, 'speed_limit_mbps' => 5, 'description' => 'Quick browsing access.'],
