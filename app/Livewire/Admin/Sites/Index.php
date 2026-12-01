@@ -16,6 +16,9 @@ class Index extends Component
 
     public bool $showModal = false;
 
+    /** Site whose router set-up instructions are open. */
+    public ?int $setupId = null;
+
     public ?int $editingId = null;
 
     #[Validate('required|string|max:255')]
@@ -137,6 +140,9 @@ class Index extends Component
     {
         return view('livewire.admin.sites.index', [
             'sites' => Site::orderBy('name')->get(),
+            'setupSite' => $this->setupId ? Site::find($this->setupId) : null,
+            // The only host a not-yet-paid customer must reach: the portal (assets are served from it too, no CDNs).
+            'portalHost' => parse_url((string) \App\Models\Tenant::current()?->portalUrl(), PHP_URL_HOST),
         ]);
     }
 }

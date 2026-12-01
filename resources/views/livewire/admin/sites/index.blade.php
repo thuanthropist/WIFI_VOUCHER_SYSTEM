@@ -37,6 +37,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right space-x-3">
+                            <button wire:click="$set('setupId', {{ $site->id }})" type="button" class="text-emerald-400 hover:text-emerald-300 text-sm font-medium">Router setup</button>
                             <button wire:click="edit({{ $site->id }})" type="button" class="text-sky-400 hover:text-sky-300 text-sm font-medium">Edit</button>
                             <button wire:click="delete({{ $site->id }})" type="button" wire:confirm="Delete this site?" class="text-rose-400 hover:text-rose-300 text-sm font-medium">Delete</button>
                         </td>
@@ -143,6 +144,50 @@
         <x-slot:footer>
             <x-admin.button-secondary wire:click="closeModal">Cancel</x-admin.button-secondary>
             <x-admin.button-primary wire:click="save">Save</x-admin.button-primary>
+        </x-slot:footer>
+    </x-admin.modal>
+    {{-- What to type on the router so unpaid customers can reach the portal, and land on it. --}}
+    <x-admin.modal :show="(bool) $setupSite" :title="'Router setup: '.$setupSite?->name" close="$set('setupId', null)" maxWidth="2xl">
+        @if ($setupSite)
+            @php $portal = \App\Models\Tenant::current()->portalUrl().'?site='.$setupSite->radius_nas_ip; @endphp
+            <div class="space-y-4 text-sm" x-data="{ copy(t) { navigator.clipboard.writeText(t) } }">
+                <div>
+                    <p class="skeuo-engraved mb-1.5">1. Portal address (where the router sends new customers)</p>
+                    <code class="skeuo-lcd block !py-2 break-all">{{ $portal }}</code>
+                </div>
+                <div>
+                    <p class="skeuo-engraved mb-1.5">2. Walled garden: let unpaid customers reach only this host</p>
+                    @if ($setupSite->device_vendor === 'mikrotik')
+                        @php $mt = "/ip hotspot walled-garden add dst-host={$portalHost} comment=\"WiFi portal\"\n/ip hotspot walled-garden ip add dst-host={$portalHost} action=accept comment=\"WiFi portal (HTTPS)\""; @endphp
+                        <pre class="skeuo-well p-3 text-xs whitespace-pre-wrap break-all text-emerald-300">{{ $mt }}</pre>
+                        <button type="button" @click="copy(@js($mt))" class="skeuo-btn skeuo-btn-steel !py-1 !text-xs mt-2">Copy</button>
+                        <p class="text-xs text-slate-500 mt-2">The second line is needed for HTTPS: MikroTik can only see the host name of plain HTTP requests.</p>
+                    @else
+                        <p class="text-slate-300">In the {{ ucfirst($setupSite->device_vendor) }} controller, add <code class="text-emerald-300">{{ $portalHost }}</code> to the pre-authentication access / walled garden / allowed hosts list of this site's portal.</p>
+                    @endif
+                </div>
+                <div>
+                    <p class="skeuo-engraved mb-1.5">3. Send customers to the portal</p>
+                    @if ($setupSite->device_vendor === 'mikrotik')
+                        @php $html = '<meta http-equiv="refresh" content="0; url='.$portal.'">'; @endphp
+                        <p class="text-slate-300 mb-1.5">In the hotspot's <code>login.html</code> (Files > hotspot), replace the page body with:</p>
+                        <pre class="skeuo-well p-3 text-xs whitespace-pre-wrap break-all text-emerald-300">{{ $html }}</pre>
+                        <button type="button" @click="copy(@js($html))" class="skeuo-btn skeuo-btn-steel !py-1 !text-xs mt-2">Copy</button>
+                    @else
+                        <p class="text-slate-300">Set the site's <strong>external portal URL</strong> to the address in step 1.</p>
+                    @endif
+                </div>
+                <div>
+                    <p class="skeuo-engraved mb-1.5">4. RADIUS</p>
+                    <p class="text-slate-300">Server: this platform's RADIUS host, ports 1812/1813, secret: the shared secret saved on this site.
+                        @if ($setupSite->device_vendor === 'mikrotik') To kick off customers the moment their time ends: <code class="text-emerald-300">/radius incoming set accept=yes port=3799</code> @endif
+                    </p>
+                </div>
+                <p class="text-xs text-slate-500">Test from a phone that has not paid: open any http:// site. You should land on the portal and see your plans, nothing else should load.</p>
+            </div>
+        @endif
+        <x-slot:footer>
+            <x-admin.button-secondary wire:click="$set('setupId', null)">Close</x-admin.button-secondary>
         </x-slot:footer>
     </x-admin.modal>
 </div>

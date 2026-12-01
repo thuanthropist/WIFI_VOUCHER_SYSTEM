@@ -113,6 +113,34 @@ class PlatformSecurityTest extends TestCase
         $this->actingAs($admin->fresh())->get(route('admin.billing'))->assertForbidden()->assertSee('suspended by the platform'); // fresh(): drop the cached tenant
     }
 
+    public function test_domain_check_reports_missing_dns(): void
+    {
+        config(['app.tenant_domain' => 'example.invalid']); // .invalid never resolves
+        Tenant::create(['name' => 'Cafe', 'slug' => 'cafe', 'paid_until' => now()->addMonth()]);
+
+        $this->artisan('domains:check')
+            ->expectsOutputToContain('does not resolve')
+            ->assertFailed();
+
+        config(['app.tenant_domain' => null]);
+        $this->artisan('domains:check')->expectsOutputToContain('nothing to check')->assertSuccessful();
+    }
+
+    public function test_router_setup_shows_walled_garden_for_the_business_host(): void
+    {
+        config(['app.tenant_domain' => 'wifi.test']);
+        $tenant = Tenant::create(['name' => 'Cafe', 'slug' => 'cafe', 'is_platform' => true]);
+        $owner = User::factory()->create(['tenant_id' => $tenant->id, 'role' => 'admin']);
+        $site = \App\Models\Site::create(['tenant_id' => $tenant->id, 'name' => 'Main', 'radius_nas_ip' => '10.9.0.1', 'shared_secret' => 's', 'device_vendor' => 'mikrotik']);
+        Tenant::setCurrent($tenant);
+
+        Livewire::actingAs($owner)->test(\App\Livewire\Admin\Sites\Index::class)
+            ->set('setupId', $site->id)
+            ->assertSee('walled-garden add dst-host=cafe.wifi.test', false)
+            ->assertSee('walled-garden ip add dst-host=cafe.wifi.test', false)
+            ->assertSee('http://cafe.wifi.test/portal?site=10.9.0.1');
+    }
+
     public function test_each_business_gets_its_own_subdomain(): void
     {
         config(['app.tenant_domain' => 'wifi.test']);
@@ -122,6 +150,13 @@ class PlatformSecurityTest extends TestCase
         $outsider = User::factory()->create(['role' => 'admin', 'email' => 'out@example.test']);
 
         $this->assertSame('http://cafe.wifi.test/portal', $cafe->portalUrl());
+        config(['app.url' => 'http://wifi.test:8123']);
+        $this->assertSame('http://cafe.wifi.test:8123/portal', $cafe->portalUrl()); // keeps APP_URL's port
+        config(['app.url' => 'http://localhost']);
+
+        // Its sign-in page carries its name and no platform sign-up link.
+        $this->get('http://cafe.wifi.test/login')->assertOk()->assertSee('Cafe WiFi')->assertDontSee('Create an account');
+        $this->get('http://localhost/login')->assertSee('Create an account');
         $this->get('http://cafe.wifi.test/portal')->assertOk()->assertSee('Cafe WiFi');
         $this->get('http://nope.wifi.test/portal')->assertNotFound();
         $this->get('http://cafe.wifi.test/super/login')->assertNotFound();

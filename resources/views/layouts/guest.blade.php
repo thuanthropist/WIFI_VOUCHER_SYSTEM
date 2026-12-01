@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ request()->attributes->get('host_tenant')?->name ?? config('app.name', 'Laravel') }}</title>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -13,7 +13,7 @@
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-8 sm:pt-0 px-4">
             <a href="/" class="flex flex-col items-center gap-2 mb-6">
                 <span class="skeuo-btn !p-0 w-16 h-16 !rounded-2xl pointer-events-none"><x-icon name="wifi" class="w-8 h-8" /></span>
-                <span class="font-bold text-stone-700 [text-shadow:0_1px_0_#fff]">{{ config('app.name') }}</span>
+                <span class="font-bold text-stone-700 [text-shadow:0_1px_0_#fff]">{{ request()->attributes->get('host_tenant')?->name ?? config('app.name') }}</span>
             </a>
 
             <div class="skeuo-console w-full sm:max-w-md px-6 py-6">

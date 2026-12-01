@@ -149,9 +149,11 @@ class Tenant extends Model
             return route('portal.home');
         }
 
-        $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
+        $url = parse_url((string) config('app.url'));
+        $scheme = $url['scheme'] ?? 'https';
+        $port = isset($url['port']) ? ':'.$url['port'] : '';
 
-        return "{$scheme}://{$this->slug}.{$domain}/portal";
+        return "{$scheme}://{$this->slug}.{$domain}{$port}/portal";
     }
 
     public function plan(): BelongsTo

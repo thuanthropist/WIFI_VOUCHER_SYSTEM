@@ -55,8 +55,21 @@ Many WiFi businesses (tenants) run on one installation:
   nothing works until reactivated. Sold vouchers keep working either way.
 - **Own address per business**: set `TENANT_DOMAIN=wifi.co.tz` and a wildcard
   DNS record `*.wifi.co.tz`; each business then has `<slug>.wifi.co.tz/portal`
-  (no `?site=` needed) and its staff sign in there. Allow that host in each
-  router's walled garden. The control center and sign-up stay on the main domain.
+  (no `?site=` needed) and its staff sign in there. The control center and
+  sign-up stay on the main domain. Server needs, once:
+  - DNS: an `A` record `*.wifi.co.tz` (and `wifi.co.tz`) pointing at the server;
+  - SSL: a **wildcard** certificate for `*.wifi.co.tz` (Let's Encrypt issues it
+    with a DNS-01 challenge, e.g. `certbot certonly --manual --preferred-challenges dns -d 'wifi.co.tz' -d '*.wifi.co.tz'`,
+    or your DNS provider's certbot plugin for automatic renewal);
+  - web server `server_name wifi.co.tz *.wifi.co.tz;` (nginx) so every subdomain reaches Laravel.
+  Then run `php artisan domains:check`: it resolves every business's subdomain,
+  confirms it points at this server and opens its portal over HTTPS, failing on
+  missing DNS, a wrong IP or a bad/expired/self-signed certificate.
+- **Router walled garden**: in Sites, **Router setup** shows, per site, the
+  portal address, the exact walled-garden lines (MikroTik: both the HTTP
+  `walled-garden` and the HTTPS `walled-garden ip` entry) and the `login.html`
+  redirect. Only the portal host needs to be open before payment: payment is a
+  USSD prompt on the phone, and the portal loads no outside fonts or CDNs.
 - **Portal**: `?site=<router IP>` picks the owner's plans, name, logo and colours.
 
 ## Architecture
