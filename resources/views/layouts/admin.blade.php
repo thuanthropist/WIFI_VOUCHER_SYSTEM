@@ -17,10 +17,6 @@
         @php
             $user = auth()->user();
             $navGroups = [
-                'Platform' => $user->is_platform_admin ? [
-                    ['route' => 'admin.platform.dashboard', 'label' => 'Platform overview', 'icon' => 'chart'],
-                    ['route' => 'admin.platform.tenants', 'label' => 'Businesses', 'icon' => 'building'],
-                ] : [],
                 'General' => [
                     ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
                 ],
@@ -66,11 +62,11 @@
                     @foreach ($navGroups as $group => $links)
                         @if (count($links))
                             <div>
-                                <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider {{ $group === 'Platform' ? 'text-amber-500' : 'text-slate-500' }}" x-show="!collapsed" x-cloak>{{ $group === 'Platform' ? 'Platform · Super Admin' : $group }}</p>
+                                <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500" x-show="!collapsed" x-cloak>{{ $group }}</p>
                                 <div class="space-y-1">
                                     @foreach ($links as $link)
                                         <a href="{{ route($link['route']) }}"
-                                           class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs($link['route']) ? ($group === 'Platform' ? 'bg-amber-500/10 text-amber-400' : 'bg-sky-500/10 text-sky-400') : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                                           class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs($link['route']) ? 'bg-sky-500/10 text-sky-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                                             <x-icon :name="$link['icon']" class="w-5 h-5 flex-shrink-0" />
                                             <span class="whitespace-nowrap" x-show="!collapsed" x-cloak>{{ $link['label'] }}</span>
                                         </a>
@@ -88,7 +84,7 @@
                         </span>
                         <div class="overflow-hidden" x-show="!collapsed" x-cloak>
                             <p class="text-sm font-medium text-white truncate">{{ auth()->user()->name }}</p>
-                            <p class="text-xs {{ $user->is_platform_admin ? 'text-amber-400 font-semibold' : 'text-slate-500' }}">{{ $user->roleLabel() }}</p>
+                            <p class="text-xs text-slate-500">{{ $user->roleLabel() }}</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}" class="mt-1">
@@ -150,17 +146,23 @@
                             </span>
                             <div class="hidden sm:block leading-tight">
                                 <p class="text-sm font-medium text-white">{{ auth()->user()->name }}</p>
-                                @if ($user->is_platform_admin)
-                                    <span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30 rounded px-1.5 py-0.5">Super Admin</span>
-                                @else
-                                    <p class="text-xs text-slate-500">{{ $user->roleLabel() }} · {{ $user->tenant?->name }}</p>
-                                @endif
+                                <p class="text-xs text-slate-500">{{ $user->roleLabel() }} · {{ $user->tenant?->name }}</p>
                             </div>
                         </div>
                     </div>
                 </header>
 
                 @php $tenant = \App\Models\Tenant::current(); @endphp
+                @if (session('impersonated_by') && auth('super')->check())
+                    <div class="flex items-center gap-3 bg-amber-500 text-stone-950 text-sm font-medium px-6 py-2">
+                        <x-icon name="building" class="w-4 h-4" />
+                        You are in {{ $tenant?->name }} as its owner (from the control center).
+                        <form method="POST" action="{{ route('impersonate.stop') }}" class="ml-auto">
+                            @csrf
+                            <button class="underline font-semibold">Back to control center</button>
+                        </form>
+                    </div>
+                @endif
                 @if ($tenant && ! $tenant->is_platform && (! $tenant->canSell() || $tenant->paid_until?->lt(now()->addDays(5))))
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.billing') : '#' }}" class="block bg-amber-500/10 border-b border-amber-500/30 text-amber-300 text-sm px-6 py-2">
                         @if (! $tenant->canSell())

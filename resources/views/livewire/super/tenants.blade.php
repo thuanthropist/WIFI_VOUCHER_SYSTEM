@@ -1,5 +1,10 @@
 <div>
-    <p class="text-sm text-slate-500 mb-6">Every WiFi business on the platform. Monthly fee: {{ number_format(config('services.subscription.price_per_site')) }} TZS per active site.</p>
+    <div class="flex items-center justify-between mb-6">
+        <p class="text-sm text-stone-500">Every WiFi business on the platform. Monthly fee: {{ number_format(config('services.subscription.price_per_site')) }} TZS per active site.</p>
+        <button wire:click="openCreate" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-semibold rounded-lg px-4 py-2">
+            <x-icon name="plus" class="w-4 h-4" /> New business
+        </button>
+    </div>
 
     <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-x-auto">
         <table class="w-full text-sm">
@@ -31,6 +36,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                            <button wire:click="openAsOwner({{ $tenant->id }})" wire:confirm="Open {{ $tenant->name }}'s admin panel as its owner? This is logged." type="button" class="text-amber-400 hover:text-amber-300 text-sm font-medium">Open as owner</button>
                             @unless ($tenant->is_platform)
                                 <button wire:click="extend({{ $tenant->id }})" wire:confirm="Add one month to {{ $tenant->name }}?" type="button" class="text-sky-400 hover:text-sky-300 text-sm font-medium">+1 month</button>
                                 <button wire:click="toggleSuspended({{ $tenant->id }})" type="button" class="text-rose-400 hover:text-rose-300 text-sm font-medium">{{ $tenant->status === 'active' ? 'Suspend' : 'Reactivate' }}</button>
@@ -41,4 +47,23 @@
             </tbody>
         </table>
     </div>
+    <x-admin.modal :show="$showCreate" title="New business" close="$set('showCreate', false)">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach ([
+                'business' => ['Business name', 'text'], 'phone' => ['Business phone (07XXXXXXXX)', 'tel'],
+                'name' => ['Owner name', 'text'], 'email' => ['Owner email (their login)', 'email'],
+                'password' => ['Temporary password', 'text'], 'trialDays' => ['Free trial (days)', 'number'],
+            ] as $field => [$label, $type])
+                <div>
+                    <x-admin.label :value="$label" />
+                    <x-admin.input wire:model="{{ $field }}" :type="$type" />
+                    <x-admin.error :messages="$errors->get($field)" />
+                </div>
+            @endforeach
+        </div>
+        <x-slot:footer>
+            <x-admin.button-secondary wire:click="$set('showCreate', false)">Cancel</x-admin.button-secondary>
+            <x-admin.button-primary wire:click="create">Create business</x-admin.button-primary>
+        </x-slot:footer>
+    </x-admin.modal>
 </div>

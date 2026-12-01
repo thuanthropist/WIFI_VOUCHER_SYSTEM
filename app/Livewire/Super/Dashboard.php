@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Admin\Platform;
+namespace App\Livewire\Super;
 
 use App\Models\Payment;
 use App\Models\Tenant;
@@ -9,7 +9,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /** Super admin's home: the platform's own business (owners, subscription income, who needs to pay). */
-#[Layout('layouts.admin')]
+#[Layout('layouts.super')]
 class Dashboard extends Component
 {
     public function render()
@@ -17,7 +17,7 @@ class Dashboard extends Component
         $owners = Tenant::where('is_platform', false)->get();
         $monthStart = now()->startOfMonth();
 
-        return view('livewire.admin.platform.dashboard', [
+        return view('livewire.super.dashboard', [
             'ownersCount' => $owners->count(),
             'sellingCount' => $owners->filter->canSell()->count(),
             'newThisMonth' => $owners->where('created_at', '>=', $monthStart)->count(),

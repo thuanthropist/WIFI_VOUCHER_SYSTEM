@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * A WiFi business on the platform. Tenant::current() is the tenant whose data
@@ -71,6 +73,40 @@ class Tenant extends Model
     {
         $from = $this->paid_until && $this->paid_until->isFuture() ? $this->paid_until : now();
         $this->update(['paid_until' => $from->copy()->addMonth()]);
+    }
+
+    /**
+     * Opens a new WiFi business with its first admin and a free trial.
+     * Used by public sign-up and by a super admin creating one for a client.
+     */
+    public static function openBusiness(string $business, string $phone, string $name, string $email, string $password, ?int $trialDays = null): User
+    {
+        return DB::transaction(function () use ($business, $phone, $name, $email, $password, $trialDays) {
+            $base = Str::slug($business) ?: 'wifi';
+            $slug = $base;
+            for ($i = 2; static::where('slug', $slug)->exists(); $i++) {
+                $slug = "{$base}-{$i}";
+            }
+
+            $tenant = static::create([
+                'name' => $business,
+                'slug' => $slug,
+                'phone' => $phone,
+                'paid_until' => now()->addDays($trialDays ?? config('services.subscription.trial_days')),
+            ]);
+
+            $user = User::create([
+                'tenant_id' => $tenant->id,
+                'name' => $name,
+                'email' => $email,
+                'password' => $password,
+                'role' => 'admin',
+                'is_active' => true,
+            ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+
+            return $user;
+        });
     }
 
     public function sites(): HasMany

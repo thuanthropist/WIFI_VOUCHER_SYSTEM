@@ -28,7 +28,13 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
                 'is_active' => true,
             ]
-        )->forceFill(['is_platform_admin' => true])->save();
+        );
+
+        // Control center login at /super (separate from the business admin above).
+        \App\Models\SuperAdmin::firstOrCreate(
+            ['email' => 'super@wifi-billing.local'],
+            ['name' => 'Platform Admin', 'password' => 'password']
+        );
 
         $plans = [
             ['name' => '1 Hour', 'price' => 500, 'duration_minutes' => 60, 'speed_limit_mbps' => 5, 'description' => 'Quick browsing access.'],

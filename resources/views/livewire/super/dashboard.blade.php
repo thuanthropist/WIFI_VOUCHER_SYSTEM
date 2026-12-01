@@ -21,7 +21,7 @@
         <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-semibold text-white">Needs attention</h3>
-                <a href="{{ route('admin.platform.tenants') }}" class="text-xs text-amber-400 hover:text-amber-300">All businesses</a>
+                <a href="{{ route('super.tenants') }}" class="text-xs text-amber-400 hover:text-amber-300">All businesses</a>
             </div>
             <table class="w-full text-sm">
                 <tbody class="divide-y divide-slate-800">

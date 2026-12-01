@@ -25,7 +25,7 @@ Route::get('/portal', function () {
 // no "intended" URL to return to — redirecting it straight into the admin
 // panel means every post-login/register/verify path lands on /admin instead
 // of Laravel's default scaffold page.
-Route::get('/dashboard', fn () => new \Illuminate\Http\RedirectResponse(route(auth()->user()->is_platform_admin ? 'admin.platform.dashboard' : 'admin.dashboard')))
+Route::get('/dashboard', fn () => new \Illuminate\Http\RedirectResponse(route('admin.dashboard')))
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -54,10 +54,30 @@ Route::middleware(['auth', 'verified', 'tenant'])->prefix('admin')->name('admin.
         Route::get('/billing', \App\Livewire\Admin\Billing::class)->name('billing');
     });
 
-    Route::middleware('platform')->prefix('platform')->name('platform.')->group(function () {
-        Route::get('/', \App\Livewire\Admin\Platform\Dashboard::class)->name('dashboard');
-        Route::get('/tenants', \App\Livewire\Admin\Platform\Tenants::class)->name('tenants');
+});
+
+// --- Control center: the platform owner, own guard and login, never a WiFi business account ---
+Route::prefix('super')->name('super.')->group(function () {
+    Route::middleware('guest:super')->group(function () {
+        Route::get('login', [\App\Http\Controllers\Super\AuthController::class, 'show'])->name('login');
+        Route::post('login', [\App\Http\Controllers\Super\AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
+    });
+
+    Route::middleware('auth:super')->group(function () {
+        Route::post('logout', [\App\Http\Controllers\Super\AuthController::class, 'logout'])->name('logout');
+        Route::get('/', \App\Livewire\Super\Dashboard::class)->name('dashboard');
+        Route::get('businesses', \App\Livewire\Super\Tenants::class)->name('tenants');
+        Route::get('audit', \App\Livewire\Super\AuditLog::class)->name('audit');
     });
 });
+
+// Leave "open as owner": signs out of the business only; the control center session stays.
+Route::post('/impersonate/stop', function (\Illuminate\Http\Request $request) {
+    \App\Models\SuperAuditLog::record('tenant.left_owner_view', $request->user()?->tenant);
+    \Illuminate\Support\Facades\Auth::guard('web')->logoutCurrentDevice(); // not logout(): that would reset the owner's remember-me
+    $request->session()->forget('impersonated_by');
+
+    return new \Illuminate\Http\RedirectResponse(route('super.tenants'));
+})->middleware(['auth', 'auth:super'])->name('impersonate.stop');
 
 require __DIR__.'/auth.php';

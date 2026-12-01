@@ -28,9 +28,15 @@ Many WiFi businesses (tenants) run on one installation:
   10,000 TZS) × active sites per month from Billing, through the platform's
   own `.env` gateway. After `paid_until` plus 3 days' grace the portal stops
   selling (sold vouchers keep working) until they pay.
-- **Platform owner**: the tenant with `is_platform` (existing data after
-  migrating, or the seeded one) uses the `.env` gateway and is never billed.
-  Users with `is_platform_admin` see **Businesses** to extend or suspend owners.
+- **Platform owner's own WiFi business**: the tenant with `is_platform`
+  (existing data after migrating, or the seeded one) uses the `.env` gateway
+  and is never billed.
+- **Control center (super admin)** at `/super`: a separate account (`super_admins`
+  table, `super` guard, own login and layout), never a WiFi business user.
+  Dashboard, **Businesses** (create a business for a client, +1 month,
+  suspend, **Open as owner**) and an **Audit log** of every super admin action.
+  Create one with `php artisan super:create you@example.com`. Migrating copies
+  the old flagged platform admin over with the same email and password.
 - **Portal**: `?site=<router IP>` picks the owner's plans, name, logo and colours.
 
 ## Architecture

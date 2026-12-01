@@ -48,14 +48,13 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
-            'is_platform_admin' => 'boolean',
         ];
     }
 
-    /** "Super Admin" for the platform owner, otherwise "Admin" / "Staff". */
+    /** "Admin" / "Staff". */
     public function roleLabel(): string
     {
-        return $this->is_platform_admin ? 'Super Admin' : ucfirst((string) $this->role);
+        return ucfirst((string) $this->role);
     }
 
     public function isAdmin(): bool

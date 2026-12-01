@@ -60,25 +60,6 @@ class MultiTenantTest extends TestCase
         $this->assertSame(1, Voucher::count());
     }
 
-    public function test_super_admin_and_owner_admin_see_different_panels(): void
-    {
-        $super = $this->owner(['name' => 'Platform HQ', 'is_platform' => true]);
-        $super->forceFill(['is_platform_admin' => true])->save();
-        $owner = $this->owner(['name' => 'Cafe WiFi']);
-
-        $this->actingAs($super)->get('/dashboard')->assertRedirect(route('admin.platform.dashboard'));
-        $this->get(route('admin.platform.dashboard'))->assertOk()
-            ->assertSee('Super Admin')->assertSee('Platform overview')->assertSee('WiFi businesses')
-            ->assertDontSee(route('admin.billing'));
-        $this->get(route('admin.billing'))->assertNotFound(); // the platform owner is never billed
-
-        $this->actingAs($owner)->get('/dashboard')->assertRedirect(route('admin.dashboard'));
-        $this->get(route('admin.dashboard'))->assertOk()
-            ->assertSee('Admin · Cafe WiFi')->assertSee(route('admin.billing'))
-            ->assertDontSee('Super Admin')->assertDontSee('Platform overview');
-        $this->get(route('admin.platform.dashboard'))->assertForbidden();
-    }
-
     public function test_signup_creates_business_with_trial_and_admin(): void
     {
         Livewire::test(Signup::class)
@@ -92,7 +73,7 @@ class MultiTenantTest extends TestCase
         $this->assertFalse($tenant->is_platform);
         $this->assertSame('admin', User::where('email', 'asha@example.test')->sole()->role);
         $this->get(route('admin.dashboard'))->assertOk();
-        $this->get(route('admin.platform.tenants'))->assertForbidden();
+        $this->get(route('super.dashboard'))->assertRedirect(route('super.login')); // a business admin is not a super admin
     }
 
     public function test_customer_money_goes_to_owners_own_gateway_never_the_platforms(): void
