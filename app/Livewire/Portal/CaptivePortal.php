@@ -84,6 +84,12 @@ class CaptivePortal extends Component
                 ?? Site::find($site)?->id;
         }
 
+        if (strlen($code = (string) request()->query('code')) >= 4) {
+            $this->activeTab = 'redeem';
+            $this->redeemCode = substr((string) $code, 0, 20);
+            $this->lookupVoucher();
+        }
+
         $this->omadaClientMac = $this->queryAny(['clientMac', 'clientmac']);
         $this->omadaClientIp = $this->queryAny(['clientIp', 'clientIP', 'clientip']) ?? request()->ip();
         $this->omadaApMac = $this->queryAny(['apMac', 'apmac']);

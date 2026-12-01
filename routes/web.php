@@ -37,6 +37,13 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('/plans', AdminPlans::class)->name('plans.index');
     Route::get('/sites', AdminSites::class)->name('sites.index');
     Route::get('/vouchers', AdminVouchers::class)->name('vouchers.index');
+    Route::get('/vouchers/print', function (\Illuminate\Http\Request $request) {
+        $codes = array_slice(array_filter(explode(',', strtoupper((string) $request->query('codes')))), 0, 100);
+
+        return view('admin.vouchers-print', [
+            'vouchers' => \App\Models\Voucher::with(['plan', 'site'])->whereIn('code', $codes)->orderBy('id')->get(),
+        ]);
+    })->name('vouchers.print');
 
     Route::middleware('admin')->group(function () {
         Route::get('/users', AdminUsers::class)->name('users.index');

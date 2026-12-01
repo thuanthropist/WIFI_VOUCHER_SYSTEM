@@ -44,7 +44,7 @@ class Index extends Component
     #[Validate('nullable|regex:/^(0|255)[67]\d{8}$/')]
     public string $issuePhone = '';
 
-    #[Validate('required|integer|min:1|max:20')]
+    #[Validate('required|integer|min:1|max:100')]
     public string $issueQuantity = '1';
 
     #[Validate('nullable|string|max:255')]

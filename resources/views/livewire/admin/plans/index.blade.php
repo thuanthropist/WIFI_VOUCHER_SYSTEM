@@ -14,6 +14,7 @@
                     <th class="text-left px-4 py-3">Price</th>
                     <th class="text-left px-4 py-3">Duration</th>
                     <th class="text-left px-4 py-3">Speed</th>
+                    <th class="text-left px-4 py-3">Data</th>
                     <th class="text-left px-4 py-3">Status</th>
                     <th class="text-right px-4 py-3">Actions</th>
                 </tr>
@@ -25,6 +26,7 @@
                         <td class="px-4 py-3 text-slate-300">{{ number_format($plan->price, 0) }} {{ $plan->currency }}</td>
                         <td class="px-4 py-3 text-slate-300">{{ $plan->duration_minutes }} min</td>
                         <td class="px-4 py-3 text-slate-300">{!! $plan->speed_limit_mbps ? $plan->speed_limit_mbps.' Mbps' : '&mdash;' !!}</td>
+                        <td class="px-4 py-3 text-slate-300">{{ $plan->dataLabel() ?? 'Unlimited' }}</td>
                         <td class="px-4 py-3">
                             <button wire:click="toggleActive({{ $plan->id }})" type="button"
                                 class="text-xs px-2 py-1 rounded-full font-medium {{ $plan->is_active ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-700/50 text-slate-400' }}">
@@ -37,7 +39,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">No plans yet.</td></tr>
+                    <tr><td colspan="7" class="px-4 py-10 text-center text-slate-500">No plans yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -69,6 +71,12 @@
                 <x-admin.label value="Speed limit (Mbps)" />
                 <x-admin.input wire:model="speed_limit_mbps" type="number" />
                 <x-admin.error :messages="$errors->get('speed_limit_mbps')" />
+            </div>
+            <div class="col-span-2">
+                <x-admin.label value="Data limit (MB, optional)" />
+                <x-admin.input wire:model="data_limit_mb" type="number" placeholder="e.g. 1024 for 1 GB; empty = unlimited" />
+                <x-admin.error :messages="$errors->get('data_limit_mb')" />
+                <p class="text-[11px] text-slate-500 mt-1">With a data limit, the voucher ends when the data or the duration runs out, whichever comes first.</p>
             </div>
             <div class="col-span-2">
                 <x-admin.label value="Description" />

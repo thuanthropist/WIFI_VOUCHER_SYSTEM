@@ -28,6 +28,9 @@ return [
     |
     */
 
+    // Off-server copy of backup:database (e.g. 's3'); empty keeps backups on this server only.
+    'backup_disk' => env('BACKUP_DISK'),
+
     'disks' => [
 
         'local' => [

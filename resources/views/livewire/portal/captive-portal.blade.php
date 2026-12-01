@@ -63,6 +63,9 @@
                                             <span class="block font-semibold text-slate-900">{{ $plan->name }}</span>
                                             <span class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
                                                 <span>{{ __(':minutes min', ['minutes' => $plan->duration_minutes]) }}</span>
+                                                @if ($plan->dataLabel())
+                                                    <span class="font-semibold text-sky-600">{{ $plan->dataLabel() }}</span>
+                                                @endif
                                                 @if ($plan->speed_limit_mbps)
                                                     <span class="inline-flex items-center gap-0.5"><x-icon name="bolt" class="w-3 h-3" /> {{ $plan->speed_limit_mbps }} Mbps</span>
                                                 @endif

@@ -54,8 +54,34 @@ class SyncVoucherSessions extends Command
             ->where('expires_at', '<', now())
             ->update(['status' => 'expired']);
 
+        $expiredCount += $this->expireUsedUpData();
+
         $this->info("Activated {$activatedCount} voucher(s), expired {$expiredCount} voucher(s).");
 
         return self::SUCCESS;
+    }
+
+    /** Data plans end when total traffic across all sessions reaches the plan's limit. */
+    protected function expireUsedUpData(): int
+    {
+        $active = Voucher::with('plan')
+            ->where('status', 'active')
+            ->whereHas('plan', fn ($q) => $q->whereNotNull('data_limit_mb'))
+            ->get()
+            ->keyBy('radius_username');
+
+        if ($active->isEmpty()) {
+            return 0;
+        }
+
+        $used = RadAcct::query()
+            ->whereIn('username', $active->keys())
+            ->groupBy('username')
+            ->selectRaw('username, SUM(COALESCE(acctinputoctets, 0) + COALESCE(acctoutputoctets, 0)) as bytes')
+            ->pluck('bytes', 'username');
+
+        $usedUp = $active->filter(fn (Voucher $v) => ($used[$v->radius_username] ?? 0) >= $v->plan->data_limit_mb * 1024 * 1024);
+
+        return $usedUp->isEmpty() ? 0 : Voucher::whereKey($usedUp->modelKeys())->update(['status' => 'expired']);
     }
 }

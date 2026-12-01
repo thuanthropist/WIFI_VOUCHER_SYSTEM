@@ -22,3 +22,9 @@ Schedule::command('reports:daily-revenue')->dailyAt('06:00');
 
 // Hourly: close payments nobody approved and trim old RADIUS auth logs.
 Schedule::command('maintenance:prune')->hourly();
+
+// Warn the admin before customers notice: stuck queue, paid-but-no-voucher, failing jobs.
+Schedule::command('monitor:health')->everyFiveMinutes();
+
+// Nightly database backup, copied off-server when BACKUP_DISK is set.
+Schedule::command('backup:database')->dailyAt('02:30');

@@ -29,6 +29,9 @@ class Index extends Component
     #[Validate('nullable|integer|min:1')]
     public string $speed_limit_mbps = '';
 
+    #[Validate('nullable|integer|min:1')]
+    public string $data_limit_mb = '';
+
     #[Validate('nullable|string|max:1000')]
     public string $description = '';
 
@@ -50,6 +53,7 @@ class Index extends Component
         $this->currency = $plan->currency;
         $this->duration_minutes = (string) $plan->duration_minutes;
         $this->speed_limit_mbps = (string) $plan->speed_limit_mbps;
+        $this->data_limit_mb = (string) $plan->data_limit_mb;
         $this->description = (string) $plan->description;
         $this->is_active = $plan->is_active;
 
@@ -60,6 +64,7 @@ class Index extends Component
     {
         $data = $this->validate();
         $data['speed_limit_mbps'] = $this->speed_limit_mbps !== '' ? $this->speed_limit_mbps : null;
+        $data['data_limit_mb'] = $this->data_limit_mb !== '' ? $this->data_limit_mb : null;
         $data['is_active'] = $this->is_active;
 
         Plan::updateOrCreate(['id' => $this->editingId], $data);
@@ -87,7 +92,7 @@ class Index extends Component
 
     protected function resetForm(): void
     {
-        $this->reset(['editingId', 'name', 'price', 'currency', 'duration_minutes', 'speed_limit_mbps', 'description']);
+        $this->reset(['editingId', 'name', 'price', 'currency', 'duration_minutes', 'speed_limit_mbps', 'data_limit_mb', 'description']);
         $this->currency = 'TZS';
         $this->is_active = true;
         $this->resetErrorBag();

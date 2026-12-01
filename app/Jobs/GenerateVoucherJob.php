@@ -103,7 +103,7 @@ class GenerateVoucherJob implements ShouldQueue
             'value' => (string) ($plan->duration_minutes * 60),
         ]);
 
-        foreach ($this->bandwidthAttributes($site, $plan->speed_limit_mbps) as $attribute) {
+        foreach ([...$this->bandwidthAttributes($site, $plan->speed_limit_mbps), ...$this->dataAttributes($site, $plan->data_limit_mb)] as $attribute) {
             RadReply::create(array_merge(['username' => $voucher->radius_username], $attribute));
         }
     }
@@ -130,6 +130,30 @@ class GenerateVoucherJob implements ShouldQueue
             default => [
                 ['attribute' => 'WISPr-Bandwidth-Max-Up', 'op' => ':=', 'value' => $bitsPerSecond],
                 ['attribute' => 'WISPr-Bandwidth-Max-Down', 'op' => ':=', 'value' => $bitsPerSecond],
+            ],
+        };
+    }
+
+    /**
+     * Data cap per session. Routers only count one session, so a reconnect
+     * would reset it; radius:sync-voucher-sessions also expires vouchers whose
+     * total use across sessions reaches the limit.
+     */
+    protected function dataAttributes(?Site $site, ?int $mb): array
+    {
+        if (! $mb) {
+            return [];
+        }
+
+        $bytes = $mb * 1024 * 1024;
+
+        return match ($site->device_vendor ?? 'mikrotik') {
+            'mikrotik' => [
+                ['attribute' => 'Mikrotik-Total-Limit', 'op' => ':=', 'value' => (string) ($bytes % 4294967296)],
+                ['attribute' => 'Mikrotik-Total-Limit-Gigawords', 'op' => ':=', 'value' => (string) intdiv($bytes, 4294967296)],
+            ],
+            default => [
+                ['attribute' => 'ChilliSpot-Max-Total-Octets', 'op' => ':=', 'value' => (string) $bytes],
             ],
         };
     }

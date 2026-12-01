@@ -132,7 +132,16 @@ php artisan test
 6. **Instant disconnect (CoA).** Expired users are kicked off with a RADIUS
    Disconnect-Request on UDP 3799. MikroTik: `/radius incoming set accept=yes port=3799`,
    and allow UDP 3799 from the app server to the router.
-7. **SMS (optional).** Set `BEEM_API_KEY`, `BEEM_SECRET_KEY`, `BEEM_SENDER_ID`
+7. **Off-server backups.** `mysqldump` must be installed on the server. To copy
+   each nightly backup off the server, add an S3-compatible bucket (AWS S3,
+   DigitalOcean Spaces, Backblaze B2, Cloudflare R2):
+   ```bash
+   composer require league/flysystem-aws-s3-v3 "^3.0"
+   ```
+   set `AWS_*` in `.env` and `BACKUP_DISK=s3`. Test with `php artisan backup:database`.
+   Restore: `gunzip < file.sql.gz | mysql -u <user> -p <database>`.
+8. **Alerts.** Set `ADMIN_REPORT_EMAIL` (and mail settings) so `monitor:health` can reach you.
+9. **SMS (optional).** Set `BEEM_API_KEY`, `BEEM_SECRET_KEY`, `BEEM_SENDER_ID`
    to text each buyer their voucher code. Leave empty to disable.
 
 ## Key routes
@@ -238,6 +247,8 @@ authentication time, only at provisioning time.
 |---|---|---|
 | `radius:sync-voucher-sessions` | every 5 min | Promotes `unused` → `active` when `radacct` shows the voucher was redeemed; flips `active` → `expired` once the plan's connected-time budget elapses. |
 | `radius:cleanup-expired-sessions` | every 5 min | Disconnects still-online expired users (RADIUS Disconnect-Request) and deletes their `radcheck`/`radreply` rows so they can never authenticate again. |
+| `monitor:health` | every 5 min | Emails `ADMIN_REPORT_EMAIL` (and SMSes the support phone, if Beem is set) when the queue worker is stuck, a paid customer has no voucher, or jobs are failing. Each alert at most once an hour. |
+| `backup:database` | daily 02:30 | `mysqldump` → `storage/app/backups/*.sql.gz` (keeps 14) and copies it to `BACKUP_DISK`. Alerts the admin on failure. |
 | `maintenance:prune` | hourly | Marks payments still `pending` after 30 min as `failed`; deletes `radpostauth` logs older than 30 days. |
 | `vouchers:cleanup-expired` | daily 00:10 | Expires vouchers that were never redeemed before their deadline. |
 | `reports:daily-revenue` | daily 06:00 | Emails `ADMIN_REPORT_EMAIL` a revenue/voucher summary for the previous day (skipped if unset). |
