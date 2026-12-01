@@ -6,10 +6,10 @@
     <x-admin.card title="Branding">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="md:col-span-2">
-                <x-admin.label value="Application name" />
+                <x-admin.label value="Business name" />
                 <x-admin.input wire:model="app_name" />
                 <x-admin.error :messages="$errors->get('app_name')" />
-                <p class="text-[11px] text-slate-500 mt-1">Shown in the browser tab and admin sidebar.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Shown on your WiFi portal, the admin sidebar and printed vouchers.</p>
             </div>
             <div>
                 <x-admin.label value="Support phone" />

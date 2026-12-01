@@ -1,14 +1,14 @@
 <div>
     <div class="flex items-center justify-between mb-6">
         <p class="text-sm text-stone-500">Packages WiFi owners pay for. New sign-ups get the first active plan. Price changes apply to the next invoice.</p>
-        <button wire:click="create" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-semibold rounded-lg px-4 py-2">
+        <button wire:click="create" type="button" class="skeuo-btn skeuo-btn-brass">
             <x-icon name="plus" class="w-4 h-4" /> New plan
         </button>
     </div>
 
-    <div class="bg-stone-900 rounded-xl border border-amber-900/30 overflow-x-auto">
+    <div class="skeuo-panel overflow-x-auto">
         <table class="w-full text-sm">
-            <thead class="text-stone-500 text-xs uppercase tracking-wide bg-stone-800/40">
+            <thead class="skeuo-engraved bg-black/25 shadow-[inset_0_-1px_0_rgba(0,0,0,.6)]">
                 <tr>
                     <th class="text-left px-4 py-3">Plan</th>
                     <th class="text-right px-4 py-3">Price / site / month</th>

@@ -1,14 +1,14 @@
 <div>
     <div class="flex items-center justify-between mb-6">
         <p class="text-sm text-stone-500">Every WiFi business on the platform: its plan, sites, sales and subscription.</p>
-        <button wire:click="openCreate" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-semibold rounded-lg px-4 py-2">
+        <button wire:click="openCreate" type="button" class="skeuo-btn skeuo-btn-brass">
             <x-icon name="plus" class="w-4 h-4" /> New business
         </button>
     </div>
 
-    <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-x-auto">
+    <div class="skeuo-panel overflow-x-auto">
         <table class="w-full text-sm">
-            <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wide">
+            <thead class="skeuo-engraved bg-black/25 shadow-[inset_0_-1px_0_rgba(0,0,0,.6)]">
                 <tr>
                     <th class="text-left px-4 py-3">Business</th>
                     <th class="text-left px-4 py-3">Plan</th>
@@ -25,7 +25,7 @@
                     <tr wire:key="tenant-{{ $tenant->id }}">
                         <td class="px-4 py-3 text-white font-medium">
                             {{ $tenant->name }}
-                            <span class="block text-xs text-slate-500 font-normal">{{ $tenant->phone }} · joined {{ $tenant->created_at->format('d M Y') }}</span>
+                            <span class="block text-xs text-slate-500 font-normal">{{ $tenant->phone ? $tenant->phone.' · ' : '' }}joined {{ $tenant->created_at->format('d M Y') }}</span>
                             <a href="{{ $tenant->portalUrl() }}" target="_blank" class="block text-xs text-amber-400/80 hover:text-amber-300 font-normal">{{ $tenant->portalUrl() }}</a>
                         </td>
                         <td class="px-4 py-3">

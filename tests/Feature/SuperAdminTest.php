@@ -35,9 +35,21 @@ class SuperAdminTest extends TestCase
 
         $this->post(route('super.login.store'), ['email' => 'boss@example.test', 'password' => 'secret-pass-123'])
             ->assertRedirect(route('super.dashboard'));
-        $this->get(route('super.dashboard'))->assertOk()->assertSee('Super Admin')->assertSee('WiFi businesses')->assertSee('Audit log');
+        $this->get(route('super.dashboard'))->assertOk()->assertSee('SUPER ADMIN')->assertSee('WiFi businesses')->assertSee('Audit log');
         $this->get(route('super.tenants'))->assertOk();
         $this->get(route('super.audit'))->assertOk()->assertSee('login');
+    }
+
+    public function test_settings_business_name_renames_the_business(): void
+    {
+        $owner = User::factory()->create(['role' => 'admin']);
+        Tenant::setCurrent($owner->tenant);
+
+        Livewire::actingAs($owner)->test(\App\Livewire\Admin\Settings\Index::class)
+            ->assertSet('app_name', $owner->tenant->name)
+            ->set('app_name', 'Kahawa WiFi')->call('save')->assertHasNoErrors();
+
+        $this->assertSame('Kahawa WiFi', $owner->tenant->fresh()->name);
     }
 
     public function test_business_admin_panel_has_no_platform_pages(): void

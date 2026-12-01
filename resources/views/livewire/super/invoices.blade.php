@@ -9,9 +9,9 @@
         <p class="text-sm text-stone-400">Waiting to be paid: <span class="font-semibold text-amber-300">{{ number_format($openTotal) }} TZS</span></p>
     </div>
 
-    <div class="bg-stone-900 rounded-xl border border-amber-900/30 overflow-x-auto">
+    <div class="skeuo-panel overflow-x-auto">
         <table class="w-full text-sm">
-            <thead class="text-stone-500 text-xs uppercase tracking-wide bg-stone-800/40">
+            <thead class="skeuo-engraved bg-black/25 shadow-[inset_0_-1px_0_rgba(0,0,0,.6)]">
                 <tr>
                     <th class="text-left px-4 py-3">#</th>
                     <th class="text-left px-4 py-3">Business</th>

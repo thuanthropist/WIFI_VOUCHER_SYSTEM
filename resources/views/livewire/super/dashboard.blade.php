@@ -6,19 +6,19 @@
             ['Subscription income this month', number_format($subscriptionIncome), 'TZS · expected '.number_format($expectedMonthly).'/month', 'currency', 'text-amber-400'],
             ['Customer sales (all businesses)', number_format($customerSales), 'TZS this month, paid to owners', 'chart', 'text-white'],
         ] as [$label, $value, $hint, $icon, $color])
-            <div class="bg-slate-900 rounded-xl border border-amber-500/20 p-5">
+            <div class="skeuo-panel p-5">
                 <div class="flex items-start justify-between">
                     <p class="text-xs text-slate-500">{{ $label }}</p>
                     <x-icon :name="$icon" class="w-4 h-4 text-amber-500" />
                 </div>
-                <p class="text-2xl font-bold mt-2 {{ $color }}">{{ $value }}</p>
+                <p class="skeuo-lcd inline-block text-2xl font-bold mt-3">{{ $value }}</p>
                 <p class="text-[11px] text-slate-500">{{ $hint }}</p>
             </div>
         @endforeach
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
+        <div class="skeuo-panel p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-semibold text-white">Needs attention</h3>
                 <a href="{{ route('super.tenants') }}" class="text-xs text-amber-400 hover:text-amber-300">All businesses</a>
@@ -45,7 +45,7 @@
             </table>
         </div>
 
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
+        <div class="skeuo-panel p-6">
             <h3 class="text-sm font-semibold text-white mb-4">Latest subscription payments</h3>
             <table class="w-full text-sm">
                 <tbody class="divide-y divide-slate-800">

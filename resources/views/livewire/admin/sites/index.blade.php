@@ -9,9 +9,9 @@
         </x-admin.button-primary>
     </div>
 
-    <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+    <div class="skeuo-panel overflow-hidden">
         <table class="w-full text-sm">
-            <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wide">
+            <thead class="skeuo-engraved bg-black/25 shadow-[inset_0_-1px_0_rgba(0,0,0,.6)]">
                 <tr>
                     <th class="text-left px-4 py-3">Name</th>
                     <th class="text-left px-4 py-3">NAS IP</th>

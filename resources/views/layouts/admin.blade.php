@@ -13,7 +13,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="font-sans antialiased bg-slate-950 text-slate-300" x-data="{ collapsed: false, mobileOpen: false }">
+    <body class="skeuo-graphite font-sans antialiased text-slate-300" x-data="{ collapsed: false, mobileOpen: false }">
         @php
             $user = auth()->user();
             $navGroups = [
@@ -42,11 +42,11 @@
             {{-- Sidebar --}}
             <aside
                 :class="{ 'md:w-20': collapsed, 'md:w-64': !collapsed, '-translate-x-full md:translate-x-0': !mobileOpen, 'translate-x-0': mobileOpen }"
-                class="fixed inset-y-0 left-0 z-50 w-64 flex flex-col bg-slate-900 border-r border-slate-800 transition-all duration-200 ease-in-out"
+                class="skeuo-brushed fixed inset-y-0 left-0 z-50 w-64 flex flex-col transition-all duration-200 ease-in-out"
             >
-                <div class="h-16 flex items-center justify-between px-4 border-b border-slate-800">
+                <div class="h-16 flex items-center justify-between px-4 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,.05)]">
                     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 overflow-hidden">
-                        <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-white">
+                        <span class="skeuo-btn !p-0 flex-shrink-0 w-9 h-9 pointer-events-none">
                             <x-icon name="wifi" class="w-5 h-5" />
                         </span>
                         <span class="font-semibold text-white tracking-tight whitespace-nowrap" x-show="!collapsed" x-cloak>{{ $user->tenant?->name ?? config('app.name') }}</span>
@@ -62,11 +62,11 @@
                     @foreach ($navGroups as $group => $links)
                         @if (count($links))
                             <div>
-                                <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500" x-show="!collapsed" x-cloak>{{ $group }}</p>
+                                <p class="px-3 mb-2 skeuo-engraved !text-[10px]" x-show="!collapsed" x-cloak>{{ $group }}</p>
                                 <div class="space-y-1">
                                     @foreach ($links as $link)
                                         <a href="{{ route($link['route']) }}"
-                                           class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs($link['route']) ? 'bg-sky-500/10 text-sky-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                                           class="skeuo-key {{ request()->routeIs($link['route']) ? 'skeuo-key-active' : '' }}">
                                             <x-icon :name="$link['icon']" class="w-5 h-5 flex-shrink-0" />
                                             <span class="whitespace-nowrap" x-show="!collapsed" x-cloak>{{ $link['label'] }}</span>
                                         </a>
@@ -77,9 +77,9 @@
                     @endforeach
                 </nav>
 
-                <div class="p-3 border-t border-slate-800">
+                <div class="p-3 border-t border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,.05)]">
                     <div class="flex items-center gap-3 px-2 py-2">
-                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-semibold text-white">
+                        <span class="skeuo-well flex-shrink-0 w-8 h-8 !rounded-full flex items-center justify-center text-xs font-semibold text-sky-300">
                             {{ collect(explode(' ', auth()->user()->name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode('') }}
                         </span>
                         <div class="overflow-hidden" x-show="!collapsed" x-cloak>
@@ -102,12 +102,12 @@
 
             {{-- Main --}}
             <div class="flex-1 flex flex-col min-w-0" :class="collapsed ? 'md:ml-20' : 'md:ml-64'" style="transition: margin .2s ease-in-out;">
-                <header class="h-16 flex-shrink-0 bg-slate-900/70 backdrop-blur border-b border-slate-800 flex items-center gap-4 px-4 md:px-6 sticky top-0 z-30">
+                <header class="skeuo-brushed h-16 flex-shrink-0 flex items-center gap-4 px-4 md:px-6 sticky top-0 z-30 shadow-[0_2px_8px_rgba(0,0,0,.5)]">
                     <button @click="mobileOpen = true" type="button" class="md:hidden p-2 rounded-lg text-slate-400 hover:bg-slate-800">
                         <x-icon name="menu" class="w-5 h-5" />
                     </button>
 
-                    <h1 class="text-base font-semibold text-white hidden sm:block">{{ $currentLabel }}</h1>
+                    <h1 class="hidden sm:block skeuo-engraved !text-xs">{{ $currentLabel }}</h1>
 
                     <div class="flex-1 max-w-md" x-data="{ q: '', open: false }" @click.outside="open = false">
                         <div class="relative">
@@ -117,9 +117,9 @@
                                 x-model="q"
                                 @focus="open = true"
                                 placeholder="Jump to a page..."
-                                class="w-full bg-slate-800/60 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500 focus:border-sky-500"
+                                class="skeuo-well w-full pl-9 pr-3 py-2 text-sm placeholder-slate-500"
                             >
-                            <div x-show="open && q.length" x-cloak class="absolute mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg shadow-xl overflow-hidden z-40">
+                            <div x-show="open && q.length" x-cloak class="absolute mt-1 w-full skeuo-panel overflow-hidden z-40">
                                 @foreach ($allLinks as $link)
                                     <a href="{{ route($link['route']) }}"
                                        x-show="'{{ strtolower($link['label']) }}'.includes(q.toLowerCase())"
@@ -136,12 +136,12 @@
                         <a href="{{ route('admin.vouchers.index') }}" title="Payments awaiting confirmation" class="relative p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white">
                             <x-icon name="bell" class="w-5 h-5" />
                             @if ($attentionCount > 0)
-                                <span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] leading-4 text-center text-white font-semibold">{{ min(99, $attentionCount) }}</span>
+                                <span class="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] leading-4 text-center text-white font-semibold skeuo-led-red">{{ min(99, $attentionCount) }}</span>
                             @endif
                         </a>
 
                         <div class="flex items-center gap-2 pl-3 ml-1 border-l border-slate-800">
-                            <span class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-semibold text-white">
+                            <span class="skeuo-well w-8 h-8 !rounded-full flex items-center justify-center text-xs font-semibold text-sky-300">
                                 {{ collect(explode(' ', auth()->user()->name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode('') }}
                             </span>
                             <div class="hidden sm:block leading-tight">
@@ -154,7 +154,7 @@
 
                 @php $tenant = \App\Models\Tenant::current(); @endphp
                 @if (session('impersonated_by') && auth('super')->check())
-                    <div class="flex items-center gap-3 bg-amber-500 text-stone-950 text-sm font-medium px-6 py-2">
+                    <div class="flex items-center gap-3 skeuo-btn-brass border-y border-[#6b4410] text-[#2a1a06] text-sm font-semibold px-6 py-2">
                         <x-icon name="building" class="w-4 h-4" />
                         You are in {{ $tenant?->name }} as its owner (from the control center).
                         <form method="POST" action="{{ route('impersonate.stop') }}" class="ml-auto">

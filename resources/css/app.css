@@ -5,3 +5,245 @@
 [x-cloak] {
     display: none !important;
 }
+
+/*
+ * Skeuomorphic design system: real-world materials, one look everywhere.
+ *  - Admin: dark graphite "equipment rack" (bevelled panels, LCD readouts, LEDs).
+ *  - Control center: the same hardware in walnut leather and brass.
+ *  - Captive portal: warm paper, tactile console card, tear-off WiFi tickets.
+ * Every surface is lit from the top: highlight on top edges, shadow below.
+ */
+@layer components {
+    /* ---------- Materials ---------- */
+    .skeuo-graphite {
+        background-color: #16191d;
+        background-image:
+            radial-gradient(ellipse at top, rgba(255, 255, 255, .05), transparent 60%),
+            repeating-linear-gradient(0deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 3px);
+    }
+    .skeuo-brushed {
+        background-color: #22262c;
+        background-image:
+            linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .25)),
+            repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 2px, rgba(0, 0, 0, .04) 2px 3px);
+        box-shadow: inset -1px 0 0 rgba(0, 0, 0, .6), inset 1px 0 0 rgba(255, 255, 255, .04);
+    }
+    .skeuo-leather {
+        background-color: #24170f;
+        background-image:
+            radial-gradient(ellipse at top left, rgba(255, 196, 120, .08), transparent 55%),
+            radial-gradient(circle at 1px 1px, rgba(0, 0, 0, .35) 1px, transparent 1.5px);
+        background-size: auto, 4px 4px;
+    }
+    .skeuo-paper {
+        background-color: #eee7da;
+        background-image:
+            radial-gradient(ellipse at top, rgba(255, 255, 255, .7), transparent 60%),
+            repeating-linear-gradient(45deg, rgba(120, 90, 50, .025) 0 2px, transparent 2px 5px);
+    }
+
+    /* ---------- Bevelled panel (cards, tables, modals) ---------- */
+    .skeuo-panel {
+        border-radius: 14px;
+        border: 1px solid #0b0d10;
+        background: linear-gradient(180deg, #2b3038 0%, #20242a 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, .09),
+            inset 0 -1px 0 rgba(0, 0, 0, .45),
+            0 1px 0 rgba(255, 255, 255, .03),
+            0 10px 24px -8px rgba(0, 0, 0, .7);
+    }
+    .skeuo-leather .skeuo-panel {
+        border-color: #120b06;
+        background: linear-gradient(180deg, #3a271a 0%, #2a1c12 100%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 220, 170, .1),
+            inset 0 0 0 4px rgba(0, 0, 0, .0),
+            inset 0 -1px 0 rgba(0, 0, 0, .5),
+            0 10px 24px -8px rgba(0, 0, 0, .75);
+        outline: 1px dashed rgba(214, 170, 100, .22); /* stitching */
+        outline-offset: -6px;
+        scrollbar-color: #8a5a22 transparent;
+    }
+    /* Wide tables scroll inside their panel: keep the scrollbar in the panel's material, not browser white. */
+    .skeuo-panel { scrollbar-width: thin; scrollbar-color: #4b5563 transparent; }
+
+    /* Recessed well: inputs, selects, LCDs, pressed nav items */
+    .skeuo-well {
+        border-radius: 10px;
+        border: 1px solid #07080a;
+        background: linear-gradient(180deg, #0f1114, #171a1f);
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, .75), inset 0 -1px 0 rgba(255, 255, 255, .03), 0 1px 0 rgba(255, 255, 255, .06);
+        color: #e7eaee;
+    }
+    .skeuo-well:focus {
+        outline: none;
+        border-color: #1d6fb8;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, .75), 0 0 0 3px rgba(56, 160, 255, .25), 0 0 12px rgba(56, 160, 255, .25);
+    }
+    .skeuo-leather .skeuo-well:focus {
+        border-color: #a8772d;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, .75), 0 0 0 3px rgba(230, 170, 70, .25);
+    }
+
+    /* ---------- Glossy, pressable buttons ---------- */
+    .skeuo-btn {
+        @apply inline-flex items-center justify-center gap-1.5 text-sm font-semibold px-4 py-2 select-none whitespace-nowrap;
+        border-radius: 10px;
+        border: 1px solid #0c4f8f;
+        color: #fff;
+        text-shadow: 0 -1px 0 rgba(0, 0, 0, .35);
+        background: linear-gradient(180deg, #6cc4ff 0%, #2b8fe6 48%, #1873cc 52%, #1b7fdc 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(0, 0, 0, .15), 0 2px 0 #0a3f73, 0 4px 10px rgba(0, 0, 0, .35);
+        transition: transform .06s, box-shadow .06s, filter .15s;
+    }
+    .skeuo-btn:hover { filter: brightness(1.07); }
+    .skeuo-btn:active {
+        transform: translateY(2px);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35), 0 0 0 #0a3f73, 0 1px 3px rgba(0, 0, 0, .3);
+    }
+    .skeuo-btn:disabled { filter: grayscale(.5) brightness(.8); cursor: not-allowed; transform: none; }
+    .skeuo-btn-steel {
+        border-color: #0b0d10;
+        color: #e5e8ec;
+        background: linear-gradient(180deg, #5a626e 0%, #424953 50%, #383e47 51%, #40474f 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 0 #0b0d10, 0 4px 10px rgba(0, 0, 0, .35);
+    }
+    .skeuo-btn-steel:active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5), 0 0 0 #0b0d10; }
+    .skeuo-btn-danger {
+        border-color: #7a1220;
+        background: linear-gradient(180deg, #ff8a95 0%, #e23b4d 48%, #c8273a 52%, #d7324a 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 0 #6a0f1b, 0 4px 10px rgba(0, 0, 0, .35);
+    }
+    .skeuo-btn-brass {
+        border-color: #6b4410;
+        color: #2a1a06;
+        text-shadow: 0 1px 0 rgba(255, 240, 200, .6);
+        background: linear-gradient(180deg, #fde7a8 0%, #e7b54e 46%, #c98f25 54%, #dca540 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 0 #5c3a0c, 0 4px 10px rgba(0, 0, 0, .45);
+    }
+    .skeuo-btn-brass:active { box-shadow: inset 0 2px 4px rgba(90, 50, 0, .45), 0 0 0 #5c3a0c; }
+    .skeuo-btn-green {
+        border-color: #0f6b3a;
+        background: linear-gradient(180deg, #7ff0b0 0%, #22b866 48%, #149a52 52%, #1fae60 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 3px 0 #0b5a30, 0 6px 14px rgba(0, 0, 0, .25);
+    }
+
+    /* ---------- Readouts ---------- */
+    .skeuo-lcd {
+        @apply font-mono tabular-nums;
+        border-radius: 8px;
+        border: 1px solid #020604;
+        padding: .25rem .6rem;
+        color: #8dffc0;
+        text-shadow: 0 0 6px rgba(80, 255, 160, .55);
+        background:
+            repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px),
+            linear-gradient(180deg, #0a1f14, #06150d);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, .85), 0 1px 0 rgba(255, 255, 255, .06);
+    }
+    .skeuo-leather .skeuo-lcd {
+        color: #ffcf73;
+        text-shadow: 0 0 6px rgba(255, 180, 60, .55);
+        background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 1px, transparent 1px 3px), linear-gradient(180deg, #1f1406, #140c03);
+    }
+    .skeuo-led {
+        display: inline-block;
+        width: .6rem;
+        height: .6rem;
+        border-radius: 9999px;
+        background: radial-gradient(circle at 35% 30%, #d7ffe8, #22c55e 45%, #0d5c2c 100%);
+        box-shadow: 0 0 8px rgba(34, 197, 94, .8), inset 0 -1px 1px rgba(0, 0, 0, .4);
+    }
+    .skeuo-led-red { background: radial-gradient(circle at 35% 30%, #ffe1e1, #ef4444 45%, #6b0f0f 100%); box-shadow: 0 0 8px rgba(239, 68, 68, .8); }
+    .skeuo-led-amber { background: radial-gradient(circle at 35% 30%, #fff2cc, #f59e0b 45%, #6b4206 100%); box-shadow: 0 0 8px rgba(245, 158, 11, .8); }
+    .skeuo-led-off { background: radial-gradient(circle at 35% 30%, #9aa3ad, #4b5563 50%, #1f2937 100%); box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .5); }
+
+    /* Engraved labels */
+    .skeuo-engraved {
+        @apply uppercase tracking-wider font-semibold;
+        font-size: .68rem;
+        color: #8b95a3;
+        text-shadow: 0 -1px 0 rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .06);
+    }
+    .skeuo-leather .skeuo-engraved { color: #d4a965; }
+
+    /* Navigation key: raised when idle, pressed in when active */
+    .skeuo-key {
+        @apply flex items-center gap-3 px-3 py-2 text-sm font-medium;
+        border-radius: 10px;
+        color: #aab3bf;
+        border: 1px solid transparent;
+    }
+    .skeuo-key:hover { color: #fff; background: rgba(255, 255, 255, .04); }
+    .skeuo-key-active {
+        color: #7cc7ff;
+        border-color: #07080a;
+        background: linear-gradient(180deg, #121519, #1a1e23);
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .06);
+    }
+    .skeuo-leather .skeuo-key-active { color: #ffcf73; }
+
+    /* ---------- Captive portal: light, tactile ---------- */
+    .skeuo-console {
+        border-radius: 22px;
+        border: 1px solid #c9bfae;
+        background: linear-gradient(180deg, #fbf8f2 0%, #f1ebe0 100%);
+        box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 95, 60, .12), 0 2px 0 #d8cdbb, 0 18px 40px -12px rgba(70, 50, 20, .45);
+    }
+    .skeuo-switch {
+        border-radius: 14px;
+        padding: 4px;
+        background: linear-gradient(180deg, #ddd4c5, #e8e1d4);
+        box-shadow: inset 0 2px 4px rgba(90, 70, 40, .3), 0 1px 0 #fff;
+    }
+    .skeuo-switch-on {
+        border-radius: 10px;
+        color: #0f3c66;
+        background: linear-gradient(180deg, #ffffff, #efe9df);
+        box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(0, 0, 0, .08), 0 2px 5px rgba(90, 70, 40, .3);
+    }
+    .skeuo-field {
+        border-radius: 12px;
+        border: 1px solid #b9ad99;
+        background: linear-gradient(180deg, #e9e2d5, #f8f4ec);
+        box-shadow: inset 0 2px 4px rgba(90, 70, 40, .28), 0 1px 0 #fff;
+        color: #1f2937;
+    }
+    .skeuo-field:focus { outline: none; border-color: #2b8fe6; box-shadow: inset 0 2px 4px rgba(90, 70, 40, .28), 0 0 0 3px rgba(43, 143, 230, .25); }
+
+    /* A WiFi ticket: paper, perforated stub, raised; pressed when tapped */
+    .skeuo-ticket {
+        position: relative;
+        border-radius: 14px;
+        border: 1px solid #d6c9b2;
+        background: linear-gradient(180deg, #fffdf8, #f6f0e4);
+        box-shadow: inset 0 1px 0 #fff, 0 2px 0 #d9ccb6, 0 6px 14px -6px rgba(90, 65, 30, .45);
+        transition: transform .08s, box-shadow .08s;
+    }
+    .skeuo-ticket:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 3px 0 #d9ccb6, 0 10px 18px -6px rgba(90, 65, 30, .5); }
+    .skeuo-ticket:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(90, 65, 30, .2), 0 0 0 #d9ccb6; }
+    .skeuo-ticket::before,
+    .skeuo-ticket::after { /* punched notches */
+        content: '';
+        position: absolute;
+        right: calc(6.25rem - 8px);
+        width: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        background: #f1ebe0;
+        border: 1px solid #d6c9b2;
+    }
+    .skeuo-ticket::before { top: -8px; box-shadow: inset 0 -2px 2px rgba(90, 65, 30, .25); }
+    .skeuo-ticket::after { bottom: -8px; box-shadow: inset 0 2px 2px rgba(90, 65, 30, .25); }
+    .skeuo-ticket-stub { border-left: 2px dashed #d6c9b2; }
+
+    .skeuo-stamp {
+        @apply font-mono font-bold tracking-[0.3em];
+        border-radius: 12px;
+        border: 2px dashed #b9ad99;
+        background: linear-gradient(180deg, #fffdf8, #f3ecdf);
+        box-shadow: inset 0 2px 4px rgba(90, 70, 40, .2);
+        color: #1e3a5f;
+    }
+}

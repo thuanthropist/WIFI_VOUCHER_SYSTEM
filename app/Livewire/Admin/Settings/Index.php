@@ -45,6 +45,7 @@ class Index extends Component
     public function mount(): void
     {
         $tenant = Tenant::current();
+        $this->app_name = $tenant->name; // the business name, not a separate setting
         $this->gateway = (string) $tenant->gateway;
         $this->gatewaySaved = array_keys(array_filter((array) $tenant->gateway_config, 'filled'));
 
@@ -58,6 +59,9 @@ class Index extends Component
     public function save(): void
     {
         $data = $this->validate();
+
+        Tenant::current()->update(['name' => $data['app_name']]);
+        unset($data['app_name']);
 
         foreach ($data as $key => $value) {
             Setting::set($key, $value);

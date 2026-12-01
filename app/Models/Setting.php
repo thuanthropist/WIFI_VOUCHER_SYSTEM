@@ -30,7 +30,6 @@ class Setting extends Model
     public static function all_defaults(): array
     {
         return [
-            'app_name' => config('app.name'),
             'support_phone' => '',
             'support_email' => '',
             'currency' => 'TZS',
