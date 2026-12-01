@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'verified', 'tenant'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'verified', 'tenant', 'tenant.active'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboard::class)->name('dashboard');
     Route::get('/plans', AdminPlans::class)->name('plans.index');
     Route::get('/sites', AdminSites::class)->name('sites.index');
@@ -57,15 +57,26 @@ Route::middleware(['auth', 'verified', 'tenant'])->prefix('admin')->name('admin.
 });
 
 // --- Control center: the platform owner, own guard and login, never a WiFi business account ---
-Route::prefix('super')->name('super.')->group(function () {
+Route::prefix('super')->name('super.')->middleware('super.ip')->group(function () {
     Route::middleware('guest:super')->group(function () {
         Route::get('login', [\App\Http\Controllers\Super\AuthController::class, 'show'])->name('login');
-        Route::post('login', [\App\Http\Controllers\Super\AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.store');
+        Route::post('login', [\App\Http\Controllers\Super\AuthController::class, 'login'])->middleware('throttle:5,1,super-login')->name('login.store');
     });
 
+    // Signed in, second step not necessarily done yet.
     Route::middleware('auth:super')->group(function () {
         Route::post('logout', [\App\Http\Controllers\Super\AuthController::class, 'logout'])->name('logout');
+        Route::controller(\App\Http\Controllers\Super\TwoFactorController::class)->prefix('two-factor')->name('2fa.')->group(function () {
+            Route::get('setup', 'setup')->name('setup');
+            Route::post('confirm', 'confirm')->middleware('throttle:10,1,super-2fa-confirm')->name('confirm');
+            Route::get('challenge', 'challenge')->name('challenge');
+            Route::post('verify', 'verify')->middleware('throttle:5,1,super-2fa-verify')->name('verify');
+        });
+    });
+
+    Route::middleware(['auth:super', 'super.2fa'])->group(function () {
         Route::get('/', \App\Livewire\Super\Dashboard::class)->name('dashboard');
+        Route::get('settings', \App\Livewire\Super\Settings::class)->name('settings');
         Route::get('businesses', \App\Livewire\Super\Tenants::class)->name('tenants');
         Route::get('audit', \App\Livewire\Super\AuditLog::class)->name('audit');
         Route::get('plans', \App\Livewire\Super\Plans::class)->name('plans');
@@ -80,6 +91,6 @@ Route::post('/impersonate/stop', function (\Illuminate\Http\Request $request) {
     $request->session()->forget('impersonated_by');
 
     return new \Illuminate\Http\RedirectResponse(route('super.tenants'));
-})->middleware(['auth', 'auth:super'])->name('impersonate.stop');
+})->middleware(['auth', 'auth:super', 'super.2fa'])->name('impersonate.stop');
 
 require __DIR__.'/auth.php';

@@ -22,6 +22,8 @@
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
+        <!-- 2FA has its own tests; other tests sign super admins straight in. -->
+        <env name="SUPER_TWO_FACTOR" value="false"/>
         <env name="CACHE_STORE" value="array"/>
         <!-- Never let tests touch the real MySQL database: RefreshDatabase wipes it. -->
         <env name="DB_CONNECTION" value="sqlite"/>

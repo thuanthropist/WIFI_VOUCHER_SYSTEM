@@ -19,6 +19,7 @@
                 ['super.invoices', 'Invoices', 'currency'],
                 ['super.plans', 'Plans', 'ticket'],
                 ['super.audit', 'Audit log', 'key'],
+                ['super.settings', 'Settings', 'settings'],
             ];
             $current = collect($nav)->first(fn ($l) => request()->routeIs($l[0]))[1] ?? 'Control center';
         @endphp

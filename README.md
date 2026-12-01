@@ -43,6 +43,20 @@ Many WiFi businesses (tenants) run on one installation:
   suspend, **Open as owner**) and an **Audit log** of every super admin action.
   Create one with `php artisan super:create you@example.com`. Migrating copies
   the old flagged platform admin over with the same email and password.
+- **Control center security**: two-step sign in with an authenticator app is
+  required (`SUPER_TWO_FACTOR=true`), with 8 one-time recovery codes. Optional
+  IP allowlist (Control center > Settings): other IPs get a 404 and are logged.
+  Lost phone: `php artisan super:create you@example.com --reset-2fa`.
+  Locked out by the allowlist: `... --clear-ip-allowlist`.
+- **Maintenance mode** (Control center > Settings): every portal and business
+  admin shows your message; the control center and payment webhooks keep working.
+- **Suspended businesses**: unpaid past the grace days, the admin panel shows a
+  "pay to reopen" page and only Billing works; suspended by the platform,
+  nothing works until reactivated. Sold vouchers keep working either way.
+- **Own address per business**: set `TENANT_DOMAIN=wifi.co.tz` and a wildcard
+  DNS record `*.wifi.co.tz`; each business then has `<slug>.wifi.co.tz/portal`
+  (no `?site=` needed) and its staff sign in there. Allow that host in each
+  router's walled garden. The control center and sign-up stay on the main domain.
 - **Portal**: `?site=<router IP>` picks the owner's plans, name, logo and colours.
 
 ## Architecture

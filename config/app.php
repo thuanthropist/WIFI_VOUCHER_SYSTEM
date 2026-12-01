@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Each business gets <slug>.TENANT_DOMAIN (e.g. wifi.co.tz) when set; empty = one shared address.
+    'tenant_domain' => env('TENANT_DOMAIN'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

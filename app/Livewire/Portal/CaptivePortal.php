@@ -86,7 +86,8 @@ class CaptivePortal extends Component
             $this->tenantId = $found?->tenant_id;
         }
 
-        $this->tenantId ??= Tenant::count() === 1 ? Tenant::value('id') : null;
+        $this->tenantId ??= request()->attributes->get('host_tenant')?->id
+            ?? (Tenant::count() === 1 ? Tenant::value('id') : null);
         Tenant::setCurrent($this->tenantId ? Tenant::find($this->tenantId) : null);
 
         $this->lang = Setting::get('portal_locale', 'sw') === 'en' ? 'en' : 'sw';

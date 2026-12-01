@@ -35,6 +35,9 @@ return [
     |
     */
 
+    // Control center: must every super admin set up an authenticator app? Keep true in production.
+    'super_two_factor' => (bool) env('SUPER_TWO_FACTOR', true),
+
     'guards' => [
         'web' => [
             'driver' => 'session',

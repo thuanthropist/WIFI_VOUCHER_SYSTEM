@@ -140,6 +140,20 @@ class Tenant extends Model
         });
     }
 
+    /** Where its customers buy WiFi: its own subdomain when TENANT_DOMAIN is set. */
+    public function portalUrl(): string
+    {
+        $domain = config('app.tenant_domain');
+
+        if (! $domain) {
+            return route('portal.home');
+        }
+
+        $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
+
+        return "{$scheme}://{$this->slug}.{$domain}/portal";
+    }
+
     public function plan(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id');

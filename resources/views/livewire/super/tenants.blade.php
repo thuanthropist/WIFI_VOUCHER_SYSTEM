@@ -26,6 +26,7 @@
                         <td class="px-4 py-3 text-white font-medium">
                             {{ $tenant->name }}
                             <span class="block text-xs text-slate-500 font-normal">{{ $tenant->phone }} · joined {{ $tenant->created_at->format('d M Y') }}</span>
+                            <a href="{{ $tenant->portalUrl() }}" target="_blank" class="block text-xs text-amber-400/80 hover:text-amber-300 font-normal">{{ $tenant->portalUrl() }}</a>
                         </td>
                         <td class="px-4 py-3">
                             @if ($tenant->is_platform)

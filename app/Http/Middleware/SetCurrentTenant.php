@@ -16,6 +16,9 @@ class SetCurrentTenant
 
         abort_unless($tenant, 403, 'Your account is not linked to a business.');
 
+        $hostTenant = $request->attributes->get('host_tenant');
+        abort_if($hostTenant && $hostTenant->id !== $tenant->id, 403, 'This address belongs to another business.');
+
         Tenant::setCurrent($tenant);
 
         return $next($request);

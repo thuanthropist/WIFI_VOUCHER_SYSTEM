@@ -1,6 +1,9 @@
 <div>
     <div class="flex items-center justify-between mb-6">
-        <p class="text-sm text-slate-500">Register the routers/controllers (any vendor) allowed to authenticate against this RADIUS server.</p>
+        <p class="text-sm text-slate-500">
+            Register the routers/controllers (any vendor) allowed to authenticate against this RADIUS server.
+            <span class="block mt-1">Your portal: <code class="text-sky-300">{{ \App\Models\Tenant::current()?->portalUrl() }}?site=&lt;router IP&gt;</code> (allow this host in each router's walled garden)</span>
+        </p>
         <x-admin.button-primary wire:click="create">
             <x-icon name="plus" class="w-4 h-4" /> New Site
         </x-admin.button-primary>
