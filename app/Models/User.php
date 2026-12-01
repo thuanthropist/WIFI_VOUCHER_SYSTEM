@@ -52,6 +52,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** "Super Admin" for the platform owner, otherwise "Admin" / "Staff". */
+    public function roleLabel(): string
+    {
+        return $this->is_platform_admin ? 'Super Admin' : ucfirst((string) $this->role);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

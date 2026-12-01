@@ -21,6 +21,8 @@ class Billing extends Component
 
     public function mount(): void
     {
+        abort_if(Tenant::current()->is_platform, 404);
+
         $this->phone = (string) Tenant::current()->phone;
     }
 

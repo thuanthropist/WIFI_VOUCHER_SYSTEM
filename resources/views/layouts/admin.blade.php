@@ -15,7 +15,12 @@
     </head>
     <body class="font-sans antialiased bg-slate-950 text-slate-300" x-data="{ collapsed: false, mobileOpen: false }">
         @php
+            $user = auth()->user();
             $navGroups = [
+                'Platform' => $user->is_platform_admin ? [
+                    ['route' => 'admin.platform.dashboard', 'label' => 'Platform overview', 'icon' => 'chart'],
+                    ['route' => 'admin.platform.tenants', 'label' => 'Businesses', 'icon' => 'building'],
+                ] : [],
                 'General' => [
                     ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'dashboard'],
                 ],
@@ -27,8 +32,7 @@
                 'Administration' => array_filter([
                     auth()->user()->isAdmin() ? ['route' => 'admin.users.index', 'label' => 'Users', 'icon' => 'users'] : null,
                     auth()->user()->isAdmin() ? ['route' => 'admin.settings.index', 'label' => 'Settings', 'icon' => 'settings'] : null,
-                    auth()->user()->isAdmin() ? ['route' => 'admin.billing', 'label' => 'Billing', 'icon' => 'card'] : null,
-                    auth()->user()->is_platform_admin ? ['route' => 'admin.platform.tenants', 'label' => 'Businesses', 'icon' => 'building'] : null,
+                    $user->isAdmin() && ! $user->tenant?->is_platform ? ['route' => 'admin.billing', 'label' => 'Billing', 'icon' => 'card'] : null,
                 ]),
             ];
             $allLinks = collect($navGroups)->flatten(1);
@@ -49,7 +53,7 @@
                         <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-white">
                             <x-icon name="wifi" class="w-5 h-5" />
                         </span>
-                        <span class="font-semibold text-white tracking-tight whitespace-nowrap" x-show="!collapsed" x-cloak>{{ config('app.name') }}</span>
+                        <span class="font-semibold text-white tracking-tight whitespace-nowrap" x-show="!collapsed" x-cloak>{{ $user->tenant?->name ?? config('app.name') }}</span>
                     </a>
                     <button @click="collapsed = !collapsed" type="button" class="hidden md:flex p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800">
                         <span class="inline-block transition-transform" :class="collapsed ? 'rotate-180' : ''">
@@ -62,11 +66,11 @@
                     @foreach ($navGroups as $group => $links)
                         @if (count($links))
                             <div>
-                                <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500" x-show="!collapsed" x-cloak>{{ $group }}</p>
+                                <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider {{ $group === 'Platform' ? 'text-amber-500' : 'text-slate-500' }}" x-show="!collapsed" x-cloak>{{ $group === 'Platform' ? 'Platform · Super Admin' : $group }}</p>
                                 <div class="space-y-1">
                                     @foreach ($links as $link)
                                         <a href="{{ route($link['route']) }}"
-                                           class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs($link['route']) ? 'bg-sky-500/10 text-sky-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                                           class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs($link['route']) ? ($group === 'Platform' ? 'bg-amber-500/10 text-amber-400' : 'bg-sky-500/10 text-sky-400') : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                                             <x-icon :name="$link['icon']" class="w-5 h-5 flex-shrink-0" />
                                             <span class="whitespace-nowrap" x-show="!collapsed" x-cloak>{{ $link['label'] }}</span>
                                         </a>
@@ -84,7 +88,7 @@
                         </span>
                         <div class="overflow-hidden" x-show="!collapsed" x-cloak>
                             <p class="text-sm font-medium text-white truncate">{{ auth()->user()->name }}</p>
-                            <p class="text-xs text-slate-500 capitalize">{{ auth()->user()->role }}</p>
+                            <p class="text-xs {{ $user->is_platform_admin ? 'text-amber-400 font-semibold' : 'text-slate-500' }}">{{ $user->roleLabel() }}</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}" class="mt-1">
@@ -146,7 +150,11 @@
                             </span>
                             <div class="hidden sm:block leading-tight">
                                 <p class="text-sm font-medium text-white">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-slate-500 capitalize">{{ auth()->user()->role }}</p>
+                                @if ($user->is_platform_admin)
+                                    <span class="inline-block text-[10px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30 rounded px-1.5 py-0.5">Super Admin</span>
+                                @else
+                                    <p class="text-xs text-slate-500">{{ $user->roleLabel() }} · {{ $user->tenant?->name }}</p>
+                                @endif
                             </div>
                         </div>
                     </div>

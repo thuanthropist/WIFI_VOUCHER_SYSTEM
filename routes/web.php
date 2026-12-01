@@ -25,7 +25,7 @@ Route::get('/portal', function () {
 // no "intended" URL to return to — redirecting it straight into the admin
 // panel means every post-login/register/verify path lands on /admin instead
 // of Laravel's default scaffold page.
-Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))
+Route::get('/dashboard', fn () => new \Illuminate\Http\RedirectResponse(route(auth()->user()->is_platform_admin ? 'admin.platform.dashboard' : 'admin.dashboard')))
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -54,7 +54,10 @@ Route::middleware(['auth', 'verified', 'tenant'])->prefix('admin')->name('admin.
         Route::get('/billing', \App\Livewire\Admin\Billing::class)->name('billing');
     });
 
-    Route::middleware('platform')->get('/platform/tenants', \App\Livewire\Admin\Platform\Tenants::class)->name('platform.tenants');
+    Route::middleware('platform')->prefix('platform')->name('platform.')->group(function () {
+        Route::get('/', \App\Livewire\Admin\Platform\Dashboard::class)->name('dashboard');
+        Route::get('/tenants', \App\Livewire\Admin\Platform\Tenants::class)->name('tenants');
+    });
 });
 
 require __DIR__.'/auth.php';
