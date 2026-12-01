@@ -24,6 +24,9 @@ class Tenant extends Model
 
     protected $hidden = ['gateway_config'];
 
+    /** Same as the column default, so a just-created tenant is not treated as suspended before it is re-read. */
+    protected $attributes = ['status' => 'active'];
+
     protected function casts(): array
     {
         return [

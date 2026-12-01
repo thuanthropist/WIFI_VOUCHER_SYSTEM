@@ -6,13 +6,14 @@ use App\Models\Setting;
 use App\Models\Site;
 use App\Models\Tenant;
 use App\Services\PaymentGatewayManager;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
+use App\Livewire\Concerns\RendersInPanel;
 use Livewire\Component;
 
-#[Layout('layouts.admin')]
 class Index extends Component
 {
+    use RendersInPanel;
+
     #[Validate('required|string|max:255')]
     public string $app_name = '';
 
@@ -94,10 +95,10 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.admin.settings.index', [
+        return $this->panel(view('livewire.admin.settings.index', [
             'sites' => Site::orderBy('name')->get(),
             'tenant' => Tenant::current(),
             'gatewayFields' => PaymentGatewayManager::credentialFields(),
-        ]);
+        ]));
     }
 }

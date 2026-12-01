@@ -7,12 +7,13 @@ use App\Models\Plan;
 use App\Models\RadAcct;
 use App\Models\Voucher;
 use Illuminate\Support\Carbon;
-use Livewire\Attributes\Layout;
+use App\Livewire\Concerns\RendersInPanel;
 use Livewire\Component;
 
-#[Layout('layouts.admin')]
 class Dashboard extends Component
 {
+    use RendersInPanel;
+
     /** Sequential blue ramp (dark steps) — one hue for the single revenue series. */
     protected string $seriesColor = '#3987e5';
 
@@ -94,7 +95,7 @@ class Dashboard extends Component
             ['key' => 'expired', 'label' => 'Expired', 'color' => '#d03b3b'],
         ])->map(fn ($row) => $row + ['total' => (int) ($voucherStatusCounts[$row['key']] ?? 0)]);
 
-        return view('livewire.admin.dashboard', [
+        return $this->panel(view('livewire.admin.dashboard', [
             'revenueToday' => $revenueToday,
             'revenueThisWeek' => $revenueThisWeek,
             'revenueThisMonth' => $revenueThisMonth,
@@ -113,7 +114,7 @@ class Dashboard extends Component
             'revenueByPlanMax' => max(1.0, (float) $revenueByPlan->max('total')),
             'voucherStatus' => $voucherStatus,
             'voucherStatusTotal' => max(1, $voucherStatus->sum('total')),
-        ]);
+        ]));
     }
 
     /**

@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Livewire's own update requests must also be limited to the user's tenant.
-        Livewire::addPersistentMiddleware([SetCurrentTenant::class, \App\Http\Middleware\EnsureTenantActive::class, \App\Http\Middleware\SuperIpAllowlist::class, \App\Http\Middleware\SuperTwoFactor::class]);
+        Livewire::addPersistentMiddleware([SetCurrentTenant::class, \App\Http\Middleware\SuperTenantScope::class, \App\Http\Middleware\EnsureTenantActive::class, \App\Http\Middleware\SuperIpAllowlist::class, \App\Http\Middleware\SuperTwoFactor::class]);
 
         if ($this->app->runningInConsole() && ! Schema::hasTable('settings')) {
             return;

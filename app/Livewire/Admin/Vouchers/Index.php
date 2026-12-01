@@ -9,16 +9,15 @@ use App\Models\Site;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
+use App\Livewire\Concerns\RendersInPanel;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('layouts.admin')]
 class Index extends Component
 {
-    use WithPagination;
+    use RendersInPanel, WithPagination;
 
     #[Url]
     public string $status = '';
@@ -157,10 +156,10 @@ class Index extends Component
             ->with(['plan', 'site', 'payment'])
             ->paginate(15);
 
-        return view('livewire.admin.vouchers.index', [
+        return $this->panel(view('livewire.admin.vouchers.index', [
             'vouchers' => $vouchers,
             'sites' => Site::orderBy('name')->get(),
             'plans' => Plan::where('is_active', true)->orderBy('price')->get(),
-        ]);
+        ]));
     }
 }

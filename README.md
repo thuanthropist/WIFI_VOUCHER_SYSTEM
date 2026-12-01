@@ -40,7 +40,13 @@ Many WiFi businesses (tenants) run on one installation:
 - **Control center (super admin)** at `/super`: a separate account (`super_admins`
   table, `super` guard, own login and layout), never a WiFi business user.
   Dashboard, **Businesses** (create a business for a client, +1 month,
-  suspend, **Open as owner**) and an **Audit log** of every super admin action.
+  suspend, **Open as owner**, **Manage**), **Invoices**, **Plans**, **Team**
+  (add/edit/remove super admins, reset their 2FA), **Audit log** and **Settings**.
+  **Manage** opens one business with tabs for its Overview (edit name,
+  address, phone, plan, paid-until, status; or delete it with all its data,
+  RADIUS logins and router entries, after typing its address), Dashboard,
+  Plans, Sites, Vouchers, Staff and Settings: the same pages its own admins
+  use, with full create/edit/delete, scoped to that business.
   Create one with `php artisan super:create you@example.com`. Migrating copies
   the old flagged platform admin over with the same email and password.
 - **Control center security**: two-step sign in with an authenticator app is

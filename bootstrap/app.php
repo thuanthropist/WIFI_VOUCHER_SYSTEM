@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'super.2fa' => \App\Http\Middleware\SuperTwoFactor::class,
             'super.ip' => \App\Http\Middleware\SuperIpAllowlist::class,
             'tenant.active' => \App\Http\Middleware\EnsureTenantActive::class,
+            'super.tenant' => \App\Http\Middleware\SuperTenantScope::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

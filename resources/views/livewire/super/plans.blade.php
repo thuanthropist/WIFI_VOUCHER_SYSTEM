@@ -1,4 +1,7 @@
 <div>
+    @if (session('status'))
+        <div class="mb-4 bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm rounded-lg px-4 py-3">{{ session('status') }}</div>
+    @endif
     <div class="flex items-center justify-between mb-6">
         <p class="text-sm text-stone-500">Packages WiFi owners pay for. New sign-ups get the first active plan. Price changes apply to the next invoice.</p>
         <button wire:click="create" type="button" class="skeuo-btn skeuo-btn-brass">
@@ -30,7 +33,10 @@
                         <td class="px-4 py-3">
                             <span class="text-xs px-2 py-1 rounded-full {{ $plan->is_active ? 'bg-emerald-500/10 text-emerald-400' : 'bg-stone-700/50 text-stone-400' }}">{{ $plan->is_active ? 'Offered' : 'Hidden' }}</span>
                         </td>
-                        <td class="px-4 py-3 text-right"><button wire:click="edit({{ $plan->id }})" type="button" class="text-amber-400 hover:text-amber-300 font-medium">Edit</button></td>
+                        <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                            <button wire:click="edit({{ $plan->id }})" type="button" class="text-amber-400 hover:text-amber-300 font-medium">Edit</button>
+                            <button wire:click="delete({{ $plan->id }})" wire:confirm="Delete plan {{ $plan->name }}?" type="button" class="text-rose-400 hover:text-rose-300 font-medium">Delete</button>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="px-4 py-10 text-center text-stone-500">No plans yet.</td></tr>

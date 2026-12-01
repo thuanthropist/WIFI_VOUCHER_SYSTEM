@@ -4,15 +4,14 @@ namespace App\Livewire\Admin\Sites;
 
 use App\Models\Site;
 use Illuminate\Support\Str;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
+use App\Livewire\Concerns\RendersInPanel;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-#[Layout('layouts.admin')]
 class Index extends Component
 {
-    use WithFileUploads;
+    use RendersInPanel, WithFileUploads;
 
     public bool $showModal = false;
 
@@ -138,11 +137,11 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.admin.sites.index', [
+        return $this->panel(view('livewire.admin.sites.index', [
             'sites' => Site::orderBy('name')->get(),
             'setupSite' => $this->setupId ? Site::find($this->setupId) : null,
             // The only host a not-yet-paid customer must reach: the portal (assets are served from it too, no CDNs).
             'portalHost' => parse_url((string) \App\Models\Tenant::current()?->portalUrl(), PHP_URL_HOST),
-        ]);
+        ]));
     }
 }

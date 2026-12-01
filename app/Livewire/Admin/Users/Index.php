@@ -5,13 +5,14 @@ namespace App\Livewire\Admin\Users;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
+use App\Livewire\Concerns\RendersInPanel;
 use Livewire\Component;
 
-#[Layout('layouts.admin')]
 class Index extends Component
 {
+    use RendersInPanel;
+
     public bool $showModal = false;
 
     public ?int $editingId = null;
@@ -118,8 +119,8 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.admin.users.index', [
+        return $this->panel(view('livewire.admin.users.index', [
             'users' => User::orderBy('name')->get(),
-        ]);
+        ]));
     }
 }

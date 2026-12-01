@@ -24,7 +24,7 @@
                 @foreach ($tenants as $tenant)
                     <tr wire:key="tenant-{{ $tenant->id }}">
                         <td class="px-4 py-3 text-white font-medium">
-                            {{ $tenant->name }}
+                            <a href="{{ route('super.tenants.show', $tenant) }}" class="hover:text-amber-300 underline decoration-amber-500/40 underline-offset-4">{{ $tenant->name }}</a>
                             <span class="block text-xs text-slate-500 font-normal">{{ $tenant->phone ? $tenant->phone.' · ' : '' }}joined {{ $tenant->created_at->format('d M Y') }}</span>
                             <a href="{{ $tenant->portalUrl() }}" target="_blank" class="block text-xs text-amber-400/80 hover:text-amber-300 font-normal">{{ $tenant->portalUrl() }}</a>
                         </td>
@@ -49,6 +49,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                            <a href="{{ route('super.tenants.show', $tenant) }}" class="text-amber-300 hover:text-amber-200 text-sm font-semibold">Manage</a>
                             <button wire:click="openAsOwner({{ $tenant->id }})" wire:confirm="Open {{ $tenant->name }}'s admin panel as its owner? This is logged." type="button" class="text-amber-400 hover:text-amber-300 text-sm font-medium">Open as owner</button>
                             @unless ($tenant->is_platform)
                                 <button wire:click="issueInvoice({{ $tenant->id }})" type="button" class="text-stone-300 hover:text-white text-sm font-medium">Invoice</button>

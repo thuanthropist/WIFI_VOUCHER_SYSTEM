@@ -69,6 +69,20 @@ class Plans extends Component
         $this->showModal = false;
     }
 
+    public function delete(int $id): void
+    {
+        $plan = SubscriptionPlan::withCount('tenants')->findOrFail($id);
+
+        if ($plan->tenants_count > 0) {
+            session()->flash('status', "{$plan->name} is used by {$plan->tenants_count} business(es): move them to another plan or hide it instead.");
+
+            return;
+        }
+
+        $plan->delete();
+        SuperAuditLog::record('plan.deleted', null, ['plan' => $plan->name]);
+    }
+
     public function render()
     {
         return view('livewire.super.plans', [

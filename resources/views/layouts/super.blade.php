@@ -18,10 +18,20 @@
                 ['super.tenants', 'Businesses', 'building'],
                 ['super.invoices', 'Invoices', 'currency'],
                 ['super.plans', 'Plans', 'ticket'],
+                ['super.team', 'Team', 'users'],
                 ['super.audit', 'Audit log', 'key'],
                 ['super.settings', 'Settings', 'settings'],
             ];
             $current = collect($nav)->first(fn ($l) => request()->routeIs($l[0]))[1] ?? 'Control center';
+            // Inside one business: its own tabs (the same pages its admins use).
+            $managed = request()->routeIs('super.tenants.*') ? \App\Models\Tenant::current() : null;
+            $tabs = [
+                ['super.tenants.show', 'Overview'], ['super.tenants.dashboard', 'Dashboard'], ['super.tenants.plans', 'Plans'],
+                ['super.tenants.sites', 'Sites'], ['super.tenants.vouchers', 'Vouchers'], ['super.tenants.users', 'Staff'], ['super.tenants.settings', 'Settings'],
+            ];
+            if ($managed) {
+                $current = 'Businesses / '.$managed->name;
+            }
         @endphp
 
         <div class="min-h-screen flex">
@@ -40,7 +50,7 @@
                 <nav class="flex-1 py-4 px-3 space-y-1">
                     @foreach ($nav as [$route, $label, $icon])
                         <a href="{{ route($route) }}"
-                           class="skeuo-key {{ request()->routeIs($route) ? 'skeuo-key-active' : '' }}">
+                           class="skeuo-key {{ request()->routeIs($route) || ($route === 'super.tenants' && request()->routeIs('super.tenants.*')) ? 'skeuo-key-active' : '' }}">
                             <x-icon :name="$icon" class="w-5 h-5" /> {{ $label }}
                         </a>
                     @endforeach
@@ -65,6 +75,14 @@
                     <span class="ml-auto flex items-center gap-2"><span class="skeuo-led skeuo-led-amber"></span><span class="skeuo-lcd !py-1 text-[11px] font-bold tracking-widest">SUPER ADMIN</span></span>
                 </header>
                 <main class="p-4 md:p-6 max-w-[1400px] mx-auto">
+                    @if ($managed)
+                        <nav class="skeuo-switch !bg-none !bg-black/30 flex flex-wrap gap-1 mb-6">
+                            @foreach ($tabs as [$route, $label])
+                                <a href="{{ route($route, $managed) }}"
+                                   class="px-3 py-1.5 text-sm font-semibold rounded-lg {{ request()->routeIs($route) ? 'skeuo-btn skeuo-btn-brass !py-1.5' : 'text-stone-400 hover:text-white' }}">{{ $label }}</a>
+                            @endforeach
+                        </nav>
+                    @endif
                     @if (session('status'))
                         <div class="mb-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm rounded-lg px-4 py-3">{{ session('status') }}</div>
                     @endif
