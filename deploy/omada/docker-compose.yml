@@ -1,0 +1,22 @@
+# Omada Network Application (self-hosted controller) for the VPS.
+# Run: OMADA_VERSION=5.15 docker compose up -d   (use the SAME version as your local controller)
+services:
+  omada:
+    image: mbentley/omada-controller:${OMADA_VERSION:?set OMADA_VERSION to your local Omada version, e.g. 5.15}
+    container_name: omada
+    restart: unless-stopped
+    network_mode: host # EAP discovery/adoption uses UDP 29810 + TCP 29811-29816; host mode avoids NAT issues
+    stop_grace_period: 60s
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 8192
+    environment:
+      TZ: Africa/Dar_es_Salaam
+    volumes:
+      - omada-data:/opt/tplink/EAPController/data
+      - omada-logs:/opt/tplink/EAPController/logs
+
+volumes:
+  omada-data:
+  omada-logs:

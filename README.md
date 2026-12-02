@@ -288,6 +288,10 @@ Settings → Authentication → RADIUS Profile → add profile with the FreeRADI
 host/port/secret, then set the site's Portal → Authentication Type to
 "RADIUS" and select the profile.
 
+To host the Omada controller on the same VPS, see `deploy/omada/docker-compose.yml`
+(pin the same version as the controller the EAPs already use; open UDP 29810 and
+TCP 29811-29816 to the internet, and 8043 only to your own IP).
+
 **Ubiquiti UniFi Network**
 Settings → Profiles → RADIUS → add server (host/port/secret). Under the
 Guest Portal for the site, enable "RADIUS Authentication" and select the
