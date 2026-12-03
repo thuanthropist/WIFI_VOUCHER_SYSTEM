@@ -1,0 +1,14 @@
+# Refuses devices a business blocked on its Clients page, at that business's routers only.
+# Install (AlmaLinux/CentOS path; Ubuntu: /etc/freeradius/3.0):
+#   cp wifi_block_mac /etc/raddb/policy.d/wifi_block_mac
+#   then add the line   wifi_block_mac   as the first line inside  authorize {  in sites-enabled/default
+#   radiusd -XC && systemctl restart radiusd
+# Assumes the RADIUS tables share the app's database (blocked_devices and sites live there).
+wifi_block_mac {
+	if (&Calling-Station-Id && "%{sql:SELECT COUNT(*) FROM blocked_devices b JOIN sites s ON s.tenant_id = b.tenant_id WHERE s.radius_nas_ip = '%{Packet-Src-IP-Address}' AND b.mac = UPPER(REPLACE(REPLACE(REPLACE('%{Calling-Station-Id}', ':', ''), '-', ''), '.', ''))}" > 0) {
+		update reply {
+			&Reply-Message := "This device is blocked on this WiFi."
+		}
+		reject
+	}
+}

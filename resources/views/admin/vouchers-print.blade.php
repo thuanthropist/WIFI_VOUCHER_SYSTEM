@@ -3,7 +3,7 @@
     use chillerlan\QRCode\QROptions;
 
     $qr = new QRCode(new QROptions(['outputBase64' => false, 'svgAddXmlHeader' => false]));
-    $brand = \App\Models\Setting::get('app_name', config('app.name'));
+    $brand = \App\Models\Tenant::current()?->name ?? config('app.name');
 @endphp
 <!DOCTYPE html>
 <html lang="sw">

@@ -1,0 +1,3 @@
+/* Same design system as app.css, built only from the portal's own views (see tailwind.portal.config.js). */
+@import './app.css';
+@config '../../tailwind.portal.config.js';

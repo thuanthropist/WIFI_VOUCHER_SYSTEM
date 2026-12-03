@@ -50,6 +50,14 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $hostTenant = $this->attributes->get('host_tenant');
+        if ($hostTenant && Auth::user()->tenant_id !== $hostTenant->id) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages(['email' => trans('auth.failed')]);
+        }
+
         if (! Auth::user()->is_active) {
             Auth::logout();
 

@@ -15,6 +15,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::refreshApplication();
 
+        // Tenant::current() is static; never let one test's tenant leak into the next.
+        \App\Models\Tenant::setCurrent(null);
+
         $db = $this->app['db'];
         $db->extend('radius', fn () => $db->connection());
     }

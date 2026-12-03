@@ -33,7 +33,7 @@ class PaymentController extends Controller
             ]);
         }
 
-        $site = $request->filled('site_id') ? Site::find($request->integer('site_id')) : null;
+        $site = $request->filled('site_id') ? Site::where('tenant_id', $plan->tenant_id)->find($request->integer('site_id')) : null;
 
         $payment = $this->paymentService->initiate($request->string('phone_number'), $plan, $site);
 

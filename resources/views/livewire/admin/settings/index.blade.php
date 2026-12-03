@@ -6,10 +6,10 @@
     <x-admin.card title="Branding">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="md:col-span-2">
-                <x-admin.label value="Application name" />
+                <x-admin.label value="Business name" />
                 <x-admin.input wire:model="app_name" />
                 <x-admin.error :messages="$errors->get('app_name')" />
-                <p class="text-[11px] text-slate-500 mt-1">Shown in the browser tab and admin sidebar.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Shown on your WiFi portal, the admin sidebar and printed vouchers.</p>
             </div>
             <div>
                 <x-admin.label value="Support phone" />
@@ -56,6 +56,37 @@
             </div>
         </div>
     </x-admin.card>
+
+    @unless ($tenant->is_platform)
+        <x-admin.card title="Mobile money (your own account)" class="mt-6">
+            <p class="text-xs text-slate-500 mb-4">Customers pay straight into your gateway account; the platform never holds your money. Saved secrets are hidden: leave a field empty to keep it.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2">
+                    <x-admin.label value="Gateway" />
+                    <x-admin.select wire:model.live="gateway">
+                        <option value="">Not set up (portal cannot sell)</option>
+                        <option value="selcom">Selcom</option>
+                        <option value="clickpesa">ClickPesa</option>
+                        <option value="azampay">AzamPay</option>
+                    </x-admin.select>
+                    <x-admin.error :messages="$errors->get('gateway')" />
+                </div>
+                @if ($gateway && isset($gatewayFields[$gateway]))
+                    @foreach ($gatewayFields[$gateway] as $key => $label)
+                        <div>
+                            <x-admin.label :value="$label" />
+                            <x-admin.input wire:model="gatewayConfig.{{ $key }}" type="password" autocomplete="off"
+                                placeholder="{{ $gateway === $tenant->gateway && in_array($key, $gatewaySaved) ? 'Saved — leave empty to keep' : '' }}" />
+                        </div>
+                    @endforeach
+                    <div class="md:col-span-2">
+                        <x-admin.label value="Callback URL to give your gateway" />
+                        <code class="block text-xs text-sky-300 bg-slate-800 rounded px-3 py-2">{{ route('api.payments.callback', ['gateway' => $gateway]) }}</code>
+                    </div>
+                @endif
+            </div>
+        </x-admin.card>
+    @endunless
 
     <div class="mt-6">
         <x-admin.button-primary wire:click="save">Save settings</x-admin.button-primary>

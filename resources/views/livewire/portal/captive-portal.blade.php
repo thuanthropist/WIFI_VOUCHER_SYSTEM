@@ -1,19 +1,19 @@
-<div class="min-h-screen flex flex-col bg-gradient-to-b from-sky-600 via-sky-500 to-slate-50"
-    @if ($this->site?->brand_color) style="background: linear-gradient(to bottom, {{ $this->site->brand_color }}, {{ $this->site->brand_color }}cc 40%, #f8fafc)" @endif>
-    {{-- Hero --}}
-    <div class="relative px-6 pt-12 pb-20 text-center text-white">
-        <button wire:click="switchLang" type="button" class="absolute top-4 right-4 text-xs font-semibold bg-white/15 ring-1 ring-white/25 rounded-full px-3 py-1 hover:bg-white/25">
+<div class="skeuo-paper min-h-screen flex flex-col">
+    {{-- Hero: a glossy enamel band in the site's colour --}}
+    <div class="relative px-6 pt-14 pb-24 text-center text-white"
+        style="background: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.06) 48%, rgba(0,0,0,.08) 52%, rgba(0,0,0,.18) 100%), {{ $this->site?->brand_color ?? '#1b7fdc' }}; box-shadow: inset 0 -1px 0 rgba(0,0,0,.3), 0 6px 14px -6px rgba(0,0,0,.35); text-shadow: 0 -1px 0 rgba(0,0,0,.35);">
+        <button wire:click="switchLang" type="button" class="skeuo-btn skeuo-btn-steel absolute top-3 right-3 !px-3 !py-1 !text-xs !rounded-full">
             {{ $lang === 'sw' ? 'English' : 'Kiswahili' }}
         </button>
         @if ($this->site?->logo_path)
-            <img src="{{ Storage::url($this->site->logo_path) }}" alt="{{ $this->site->name }}" class="w-16 h-16 rounded-2xl object-contain bg-white mx-auto mb-4 ring-1 ring-white/25">
+            <img src="{{ Storage::url($this->site->logo_path) }}" alt="{{ $this->site->name }}" class="w-16 h-16 rounded-2xl object-contain bg-white mx-auto mb-4 border border-black/20 shadow-[inset_0_1px_0_#fff,0_3px_8px_rgba(0,0,0,.35)]">
         @else
-            <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center mx-auto mb-4 ring-1 ring-white/25">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-black/25 bg-gradient-to-b from-white/40 to-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,.6),0_3px_8px_rgba(0,0,0,.3)]">
                 <x-icon name="wifi" class="w-8 h-8" />
             </div>
         @endif
-        <h1 class="text-2xl font-bold tracking-tight">{{ config('app.name') }}</h1>
-        <p class="text-sky-100 text-sm mt-1.5 max-w-xs mx-auto">
+        <h1 class="text-2xl font-bold tracking-tight">{{ $this->tenant?->name ?? config('app.name') }}</h1>
+        <p class="text-white/85 text-sm mt-1.5 max-w-xs mx-auto">
             @if ($this->site)
                 {{ __('Connecting at') }} <span class="font-semibold text-white">{{ $this->site->name }}</span>
                 @if ($this->site->welcome_message)
@@ -26,42 +26,50 @@
     </div>
 
     {{-- Card --}}
-    <div class="flex-1 px-4 -mt-12 pb-10">
+    <div class="relative z-10 flex-1 px-4 -mt-12 pb-10">
         <div class="max-w-md mx-auto">
-            <div class="bg-white rounded-2xl shadow-xl shadow-slate-900/10 ring-1 ring-slate-900/5 overflow-hidden">
+            <div class="skeuo-console overflow-hidden">
                 {{-- Tabs --}}
-                <div class="flex border-b border-slate-100">
+                <div class="skeuo-switch flex mx-5 mt-5">
                     <button wire:click="switchTab('buy')" type="button"
-                        class="flex-1 flex items-center justify-center gap-1.5 py-4 text-sm font-semibold transition {{ $activeTab === 'buy' ? 'text-sky-600 border-b-2 border-sky-500 -mb-px' : 'text-slate-400 hover:text-slate-600' }}">
+                        class="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold transition {{ $activeTab === 'buy' ? 'skeuo-switch-on' : 'text-stone-500 hover:text-stone-700' }}">
                         <x-icon name="card" class="w-4 h-4" />
                         {{ __('Buy Voucher') }}
                     </button>
                     <button wire:click="switchTab('redeem')" type="button"
-                        class="flex-1 flex items-center justify-center gap-1.5 py-4 text-sm font-semibold transition {{ $activeTab === 'redeem' ? 'text-sky-600 border-b-2 border-sky-500 -mb-px' : 'text-slate-400 hover:text-slate-600' }}">
+                        class="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-semibold transition {{ $activeTab === 'redeem' ? 'skeuo-switch-on' : 'text-stone-500 hover:text-stone-700' }}">
                         <x-icon name="ticket-check" class="w-4 h-4" />
                         {{ __('I Have a Code') }}
                     </button>
                 </div>
 
                 <div class="p-6">
-                    @if ($activeTab === 'buy')
+                    @if ($deviceBlocked)
+                        <div class="text-center py-10">
+                            <x-icon name="shield" class="w-10 h-10 mx-auto text-rose-500" />
+                            <p class="mt-3 font-semibold text-stone-800">{{ __('This device is blocked on this WiFi.') }}</p>
+                            <p class="mt-1 text-sm text-stone-500">{{ __('Please contact the owner if you think this is a mistake.') }}</p>
+                        </div>
+                    @elseif ($activeTab === 'buy')
                         {{-- ============ STEP: select-plan ============ --}}
-                        @if ($step === 'select-plan')
+                        @if ($step === 'select-plan' && $this->tenant && ! $this->tenant->canSell())
+                            <p class="text-center text-sm text-slate-500 py-10">{{ __('This WiFi service is temporarily unavailable. Please contact the owner.') }}</p>
+                        @elseif ($step === 'select-plan')
                             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">{{ __('Choose a plan') }}</p>
                             <div class="space-y-2.5">
                                 @php $bestId = $this->bestValuePlanId; @endphp
                                 @forelse ($this->plans as $plan)
                                     <button wire:click="selectPlan({{ $plan->id }})" type="button"
-                                        class="w-full flex items-center gap-3 text-left p-4 rounded-xl border-2 border-slate-100 hover:border-sky-300 hover:bg-sky-50/50 transition group relative">
+                                        class="skeuo-ticket w-full flex items-center gap-3 text-left p-4 group">
                                         @if ($plan->id === $bestId)
-                                            <span class="absolute -top-2 right-3 bg-amber-400 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded-full">{{ __('BEST VALUE') }}</span>
+                                            <span class="absolute -top-2.5 left-4 z-10 -rotate-3 skeuo-btn skeuo-btn-brass !px-2 !py-0.5 !text-[10px] !rounded-md pointer-events-none">{{ __('BEST VALUE') }}</span>
                                         @endif
-                                        <span class="flex-shrink-0 w-11 h-11 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center group-hover:bg-sky-500 group-hover:text-white transition">
+                                        <span class="flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-sky-700 border border-[#c9bfae] bg-gradient-to-b from-white to-[#e9e1d3] shadow-[inset_0_1px_0_#fff,0_2px_4px_rgba(90,70,40,.25)]">
                                             <x-icon name="clock" class="w-5 h-5" />
                                         </span>
                                         <span class="flex-1 min-w-0">
                                             <span class="block font-semibold text-slate-900">{{ $plan->name }}</span>
-                                            <span class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                                            <span class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 mt-0.5 [&>span]:whitespace-nowrap">
                                                 <span>{{ __(':minutes min', ['minutes' => $plan->duration_minutes]) }}</span>
                                                 @if ($plan->dataLabel())
                                                     <span class="font-semibold text-sky-600">{{ $plan->dataLabel() }}</span>
@@ -71,13 +79,13 @@
                                                 @endif
                                             </span>
                                         </span>
-                                        <span class="text-right flex-shrink-0">
-                                            <span class="block font-bold text-slate-900">{{ number_format($plan->price, 0) }}</span>
+                                        <span class="skeuo-ticket-stub text-right flex-shrink-0 w-[5.25rem] pl-3">
+                                            <span class="block font-bold text-lg text-[#1e3a5f] font-mono">{{ number_format($plan->price, 0) }}</span>
                                             <span class="block text-[11px] text-slate-400">{{ $plan->currency }}</span>
                                         </span>
                                     </button>
                                 @empty
-                                    <p class="text-center text-sm text-slate-500 py-10">{{ __('No plans are available right now. Please check back shortly.') }}</p>
+                                    <p class="text-center text-sm text-slate-500 py-10">{{ $tenantId ? __('No plans are available right now. Please check back shortly.') : __('Connect to the WiFi network first; this page opens by itself.') }}</p>
                                 @endforelse
                             </div>
                         @endif
@@ -88,7 +96,7 @@
                                 <x-icon name="arrow-left" class="w-3.5 h-3.5" /> {{ __('Back') }}
                             </button>
 
-                            <div class="bg-sky-50 border border-sky-100 rounded-xl p-4 flex items-center justify-between mb-5">
+                            <div class="skeuo-ticket p-4 flex items-center justify-between mb-5 pointer-events-none">
                                 <div>
                                     <p class="font-semibold text-slate-900">{{ $this->selectedPlan->name }}</p>
                                     <p class="text-xs text-slate-500">{{ __(':minutes min access', ['minutes' => $this->selectedPlan->duration_minutes]) }}</p>
@@ -104,12 +112,12 @@
                             <div class="relative">
                                 <x-icon name="phone" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input type="tel" wire:model="phoneNumber" inputmode="numeric" placeholder="07XXXXXXXX"
-                                    class="w-full pl-10 pr-3 py-3 text-base rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                                    class="skeuo-field w-full pl-10 pr-3 py-3 text-base">
                             </div>
                             @error('phoneNumber') <p class="text-rose-500 text-xs mt-1.5">{{ $message }}</p> @enderror
 
                             <button wire:click="submitPhone" wire:loading.attr="disabled" wire:target="submitPhone" type="button"
-                                class="w-full mt-5 bg-sky-500 hover:bg-sky-600 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl transition flex items-center justify-center gap-2">
+                                class="skeuo-btn skeuo-btn-green w-full mt-5 !py-3.5 !text-base !rounded-xl">
                                 <span wire:loading.remove wire:target="submitPhone">{{ __('Pay & Connect') }}</span>
                                 <span wire:loading wire:target="submitPhone">{{ __('Sending prompt…') }}</span>
                             </button>
@@ -144,16 +152,16 @@
                                     <iframe name="autoLoginFrame" class="hidden" aria-hidden="true"></iframe>
                                     <form x-ref="autoLoginForm" method="POST" target="autoLoginFrame" action="{{ $this->siteLoginUrl }}" class="hidden">
                                         @if ($this->isOmada)
-                                            {{-- Omada's External Web Portal (RADIUS) browserauth/radius-auth API --}}
-                                            <input type="text" name="clientMac" value="{{ $omadaClientMac }}">
-                                            <input type="text" name="clientIp" value="{{ $omadaClientIp }}">
-                                            <input type="text" name="apMac" value="{{ $omadaApMac }}">
-                                            <input type="text" name="gatewayMac" value="{{ $omadaGatewayMac }}">
-                                            <input type="text" name="ssidName" value="{{ $omadaSsidName }}">
-                                            <input type="text" name="vid" value="{{ $omadaVid }}">
-                                            <input type="text" name="radioId" value="{{ $omadaRadioId }}">
-                                            <input type="text" name="authType" value="{{ $this->site->omada_auth_type }}">
-                                            <input type="text" name="originUrl" value="{{ $omadaOriginUrl }}">
+                                            {{-- Omada External Web Portal with RADIUS: POST /portal/radius/browserauth (TP-Link doc 13025).
+                                                 authType 2 = External RADIUS; apMac and gatewayMac must not both be sent (wired clients have no apMac). --}}
+                                            @foreach ([
+                                                'clientMac' => $omadaClientMac, 'clientIp' => $omadaClientIp,
+                                                'apMac' => $omadaApMac, 'gatewayMac' => $omadaApMac ? null : $omadaGatewayMac,
+                                                'ssidName' => $omadaSsidName, 'vid' => $omadaVid, 'radioId' => $omadaRadioId,
+                                                'authType' => $this->site->omada_auth_type ?: '2', 'originUrl' => $omadaOriginUrl,
+                                            ] as $field => $value)
+                                                @if (filled($value))<input type="text" name="{{ $field }}" value="{{ $value }}">@endif
+                                            @endforeach
                                         @endif
                                         <input type="text" name="username" value="{{ $voucherCode }}">
                                         <input type="password" name="password" value="{{ $voucherCode }}">
@@ -170,11 +178,11 @@
                                 </div>
                                 <p class="font-bold text-xl text-slate-900">{{ __("You're connected!") }}</p>
                                 <p class="text-sm text-slate-500 mt-1.5">
-                                    {{ __('Thank you for choosing :app — enjoy your :plan access.', ['app' => config('app.name'), 'plan' => $voucherPlanName]) }}
+                                    {{ __('Thank you for choosing :app — enjoy your :plan access.', ['app' => $this->tenant?->name ?? config('app.name'), 'plan' => $voucherPlanName]) }}
                                 </p>
                                 <p class="text-sm text-sky-600 font-medium mt-1">Asante kwa kutumia huduma yetu! &#127881;</p>
 
-                                <div class="bg-slate-50 rounded-xl px-4 py-3 mt-5 text-left">
+                                <div class="skeuo-field px-4 py-3 mt-5 text-left">
                                     <p class="text-xs text-slate-500">{{ __('Plan') }}</p>
                                     <p class="text-sm font-semibold text-slate-900">{{ $voucherPlanName }}</p>
                                 </div>
@@ -184,7 +192,7 @@
                                     <div wire:ignore class="mt-4" x-data="{ left: {{ $voucherMinutes * 60 }}, t: null }"
                                         x-init="t = setInterval(() => { if (left > 0) left-- }, 1000)">
                                         <p class="text-xs text-slate-500">{{ __('Time left') }}</p>
-                                        <p x-show="left > 0" class="font-mono text-3xl font-bold text-slate-900 tabular-nums"
+                                        <p x-show="left > 0" class="skeuo-lcd inline-block mt-1 text-3xl font-bold"
                                             x-text="[Math.floor(left / 3600), Math.floor(left % 3600 / 60), left % 60].map((n, i) => i ? String(n).padStart(2, '0') : n).join(':')"></p>
                                         <p x-show="left <= 0" x-cloak class="text-sm text-rose-600 font-medium">{{ __('Your time is up. Buy another voucher to keep browsing.') }}</p>
                                     </div>
@@ -196,7 +204,7 @@
 
                                 @if ($showCodeFallback)
                                     <div class="relative mt-3">
-                                        <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl py-3 font-mono text-xl tracking-[0.3em] text-slate-900 font-bold">
+                                        <div class="skeuo-stamp py-3 text-xl">
                                             {{ $voucherCode }}
                                         </div>
                                         <button type="button"
@@ -223,7 +231,7 @@
                                 </div>
                                 <p class="font-bold text-lg text-slate-900">{{ __('Payment failed') }}</p>
                                 <p class="text-sm text-slate-500 mt-1 mb-5">{{ __("The payment wasn't completed. No charge was made.") }}</p>
-                                <button wire:click="startOver" type="button" class="bg-sky-500 hover:bg-sky-600 text-white font-semibold px-6 py-3 rounded-xl transition">
+                                <button wire:click="startOver" type="button" class="skeuo-btn !px-6 !py-3 !rounded-xl">
                                     {{ __('Try again') }}
                                 </button>
                             </div>
@@ -237,12 +245,12 @@
                             <div class="relative">
                                 <x-icon name="key" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input type="text" wire:model="redeemCode" wire:keydown.enter="lookupVoucher" placeholder="e.g. ZKYJPSU5"
-                                    class="w-full pl-10 pr-3 py-3 text-base uppercase tracking-widest font-mono rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                                    class="skeuo-field w-full pl-10 pr-3 py-3 text-base uppercase tracking-widest font-mono">
                             </div>
                             @error('redeemCode') <p class="text-rose-500 text-xs mt-1.5">{{ $message }}</p> @enderror
 
                             <button wire:click="lookupVoucher" wire:loading.attr="disabled" wire:target="lookupVoucher" type="button"
-                                class="w-full mt-5 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl transition">
+                                class="skeuo-btn w-full mt-5 !py-3.5 !text-base !rounded-xl">
                                 {{ __('Check code') }}
                             </button>
                         @else
@@ -271,7 +279,7 @@
                                         <p class="text-sm text-slate-500 mt-1 mb-5">{{ __(':plan plan', ['plan' => $redeemResult['plan_name']]) }}</p>
 
                                         <div class="relative">
-                                            <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl py-4 font-mono text-2xl tracking-[0.3em] text-slate-900 font-bold">
+                                            <div class="skeuo-stamp py-4 text-2xl">
                                                 {{ $redeemResult['code'] }}
                                             </div>
                                             <button type="button"

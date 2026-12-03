@@ -43,7 +43,7 @@ class SyncVoucherSessions extends Command
                 $voucher->update([
                     'status' => 'active',
                     'activated_at' => $activatedAt,
-                    'expires_at' => $activatedAt->clone()->addMinutes($voucher->plan->duration_minutes),
+                    'expires_at' => $activatedAt->clone()->addMinutes($voucher->plan->duration_minutes + $voucher->extra_minutes),
                 ]);
             })
             ->count();

@@ -43,7 +43,8 @@ class BackupDatabase extends Command
             ]);
 
         if ($result->failed() || ! File::exists($sql)) {
-            $alert->send('Database backup failed', trim($result->errorOutput()) ?: 'mysqldump produced no file.');
+            $this->error($reason = trim($result->errorOutput()) ?: 'mysqldump produced no file.');
+            $alert->send('Database backup failed', $reason);
 
             return self::FAILURE;
         }

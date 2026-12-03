@@ -9,7 +9,7 @@
         </div>
     </div>
 
-    <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 mb-6 flex flex-wrap gap-3 items-end">
+    <div class="skeuo-panel p-4 mb-6 flex flex-wrap gap-3 items-end">
         <div>
             <label class="block text-xs font-medium text-slate-500 mb-1">Status</label>
             <x-admin.select wire:model.live="status" class="!py-1.5">
@@ -39,9 +39,9 @@
         <button wire:click="resetFilters" type="button" class="text-sm text-slate-500 hover:text-slate-300 mb-2">Clear filters</button>
     </div>
 
-    <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+    <div class="skeuo-panel overflow-hidden">
         <table class="w-full text-sm">
-            <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wide">
+            <thead class="skeuo-engraved bg-black/25 shadow-[inset_0_-1px_0_rgba(0,0,0,.6)]">
                 <tr>
                     <th class="text-left px-4 py-3">Code</th>
                     <th class="text-left px-4 py-3">Plan</th>
@@ -98,7 +98,7 @@
                     <x-icon name="check-circle" class="w-6 h-6 text-emerald-400" />
                 </div>
                 <p class="text-sm text-slate-300 mb-4">{{ count($issuedCodes) }} voucher(s) issued and provisioned on RADIUS:</p>
-                <a href="{{ route('admin.vouchers.print', ['codes' => implode(',', $issuedCodes)]) }}" target="_blank"
+                <a href="{{ $inControlCenter ? route('super.tenants.vouchers.print', ['tenant' => \App\Models\Tenant::currentId(), 'codes' => implode(',', $issuedCodes)]) : route('admin.vouchers.print', ['codes' => implode(',', $issuedCodes)]) }}" target="_blank"
                     class="inline-flex items-center gap-1.5 mb-4 text-sm font-semibold text-sky-400 hover:text-sky-300">
                     Print these vouchers (with QR code)
                 </a>

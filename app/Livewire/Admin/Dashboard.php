@@ -7,12 +7,13 @@ use App\Models\Plan;
 use App\Models\RadAcct;
 use App\Models\Voucher;
 use Illuminate\Support\Carbon;
-use Livewire\Attributes\Layout;
+use App\Livewire\Concerns\RendersInPanel;
 use Livewire\Component;
 
-#[Layout('layouts.admin')]
 class Dashboard extends Component
 {
+    use RendersInPanel;
+
     /** Sequential blue ramp (dark steps) — one hue for the single revenue series. */
     protected string $seriesColor = '#3987e5';
 
@@ -22,6 +23,8 @@ class Dashboard extends Component
     public function render()
     {
         $today = Carbon::today();
+        // radacct is shared by all owners; keep only sessions on this owner's routers.
+        $nasIps = \App\Models\Site::pluck('radius_nas_ip');
 
         $confirmed = Payment::query()->where('status', 'confirmed');
 
@@ -92,14 +95,14 @@ class Dashboard extends Component
             ['key' => 'expired', 'label' => 'Expired', 'color' => '#d03b3b'],
         ])->map(fn ($row) => $row + ['total' => (int) ($voucherStatusCounts[$row['key']] ?? 0)]);
 
-        return view('livewire.admin.dashboard', [
+        return $this->panel(view('livewire.admin.dashboard', [
             'revenueToday' => $revenueToday,
             'revenueThisWeek' => $revenueThisWeek,
             'revenueThisMonth' => $revenueThisMonth,
-            'activeSessionsCount' => RadAcct::active()->count(),
+            'activeSessionsCount' => RadAcct::active()->whereIn('nasipaddress', $nasIps)->count(),
             'vouchersIssuedToday' => Voucher::whereDate('created_at', $today)->count(),
             'pendingPaymentsToday' => Payment::where('status', 'pending')->whereDate('created_at', $today)->count(),
-            'activeSessions' => RadAcct::active()->latest('acctstarttime')->limit(8)->get(),
+            'activeSessions' => RadAcct::active()->whereIn('nasipaddress', $nasIps)->latest('acctstarttime')->limit(8)->get(),
             'chart' => $chart,
             'chartMax' => max(1.0, (float) $chart->max('total')),
             'chartPath' => $this->buildSmoothAreaPath($chart->pluck('total')->all()),
@@ -111,7 +114,7 @@ class Dashboard extends Component
             'revenueByPlanMax' => max(1.0, (float) $revenueByPlan->max('total')),
             'voucherStatus' => $voucherStatus,
             'voucherStatusTotal' => max(1, $voucherStatus->sum('total')),
-        ]);
+        ]));
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -24,6 +25,8 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            // Each user gets its own active WiFi business unless a test passes tenant_id.
+            'tenant_id' => fn () => Tenant::create(['name' => 'Test WiFi', 'slug' => Str::random(10), 'paid_until' => now()->addMonth()])->id,
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

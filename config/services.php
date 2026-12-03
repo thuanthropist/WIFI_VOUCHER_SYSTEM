@@ -50,6 +50,12 @@ return [
         'default' => env('PAYMENT_GATEWAY', 'selcom'),
     ],
 
+    // Monthly platform fee each WiFi owner pays per active site/router.
+    'subscription' => [
+        'price_per_site' => (float) env('SUBSCRIPTION_PRICE_PER_SITE', 10000),
+        'trial_days' => (int) env('SUBSCRIPTION_TRIAL_DAYS', 14),
+    ],
+
     'selcom' => [
         'vendor_id' => env('SELCOM_VENDOR_ID'),
         'api_key' => env('SELCOM_API_KEY'),

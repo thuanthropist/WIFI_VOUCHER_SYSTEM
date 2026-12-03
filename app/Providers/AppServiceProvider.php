@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Contracts\PaymentGatewayContract;
+use App\Http\Middleware\SetCurrentTenant;
 use App\Models\Setting;
 use App\Services\PaymentGatewayManager;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Livewire's own update requests must also be limited to the user's tenant.
+        Livewire::addPersistentMiddleware([SetCurrentTenant::class, \App\Http\Middleware\SuperTenantScope::class, \App\Http\Middleware\EnsureTenantActive::class, \App\Http\Middleware\SuperIpAllowlist::class, \App\Http\Middleware\SuperTwoFactor::class]);
+
         if ($this->app->runningInConsole() && ! Schema::hasTable('settings')) {
             return;
         }

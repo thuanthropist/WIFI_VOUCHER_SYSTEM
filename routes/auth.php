@@ -16,6 +16,10 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    Route::post('login/find', [AuthenticatedSessionController::class, 'find'])
+        ->middleware('throttle:10,1')
+        ->name('login.find');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
@@ -28,6 +32,11 @@ Route::middleware('guest')->group(function () {
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
 });
+
+// Sign-up on the main domain hands the new owner to their own address with this link.
+Route::get('welcome/{user}', [AuthenticatedSessionController::class, 'welcome'])
+    ->middleware(['signed:relative', 'throttle:10,1'])
+    ->name('login.welcome');
 
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)

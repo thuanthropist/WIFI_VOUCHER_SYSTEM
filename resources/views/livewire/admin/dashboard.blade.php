@@ -1,42 +1,42 @@
 <div class="space-y-6">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-5">
+        <div class="skeuo-panel p-5">
             <div class="flex items-start justify-between">
-                <p class="text-xs text-slate-500">Revenue today</p>
+                <p class="skeuo-engraved">Revenue today</p>
                 <x-icon name="currency" class="w-4 h-4 text-sky-500" />
             </div>
-            <p class="text-2xl font-bold text-white mt-2">{{ number_format($revenueToday, 0) }}</p>
+            <p class="skeuo-lcd inline-block text-2xl font-bold mt-3">{{ number_format($revenueToday, 0) }}</p>
             <p class="text-[11px] text-slate-500">TZS</p>
         </div>
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-5">
+        <div class="skeuo-panel p-5">
             <div class="flex items-start justify-between">
-                <p class="text-xs text-slate-500">Revenue this month</p>
+                <p class="skeuo-engraved">Revenue this month</p>
                 <x-icon name="chart" class="w-4 h-4 text-orange-500" />
             </div>
-            <p class="text-2xl font-bold text-white mt-2">{{ number_format($revenueThisMonth, 0) }}</p>
+            <p class="skeuo-lcd inline-block text-2xl font-bold mt-3">{{ number_format($revenueThisMonth, 0) }}</p>
             <p class="text-[11px] text-slate-500">TZS &middot; week: {{ number_format($revenueThisWeek, 0) }}</p>
         </div>
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-5">
+        <div class="skeuo-panel p-5">
             <div class="flex items-start justify-between">
-                <p class="text-xs text-slate-500">Active sessions</p>
+                <p class="skeuo-engraved">Active sessions</p>
                 <x-icon name="signal" class="w-4 h-4 text-emerald-500" />
             </div>
-            <p class="text-2xl font-bold text-emerald-400 mt-2">{{ $activeSessionsCount }}</p>
+            <p class="skeuo-lcd inline-block text-2xl font-bold mt-3">{{ $activeSessionsCount }}</p>
             <p class="text-[11px] text-slate-500">{{ $vouchersIssuedToday }} vouchers issued today</p>
         </div>
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-5">
+        <div class="skeuo-panel p-5">
             <div class="flex items-start justify-between">
-                <p class="text-xs text-slate-500">Pending payments</p>
+                <p class="skeuo-engraved">Pending payments</p>
                 <x-icon name="bell" class="w-4 h-4 {{ $pendingPaymentsToday > 0 ? 'text-rose-500' : 'text-slate-600' }}" />
             </div>
-            <p class="text-2xl font-bold text-white mt-2">{{ $pendingPaymentsToday }}</p>
+            <p class="skeuo-lcd inline-block text-2xl font-bold mt-3">{{ $pendingPaymentsToday }}</p>
             <p class="text-[11px] text-slate-500">awaiting confirmation today</p>
         </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Revenue trend --}}
-        <div class="lg:col-span-2 bg-slate-900 rounded-xl border border-slate-800 p-6">
+        <div class="lg:col-span-2 skeuo-panel p-6">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-semibold text-white">Revenue &mdash; last 14 days</h3>
                 <span class="flex items-center gap-1.5 text-xs text-slate-400">
@@ -72,7 +72,7 @@
         </div>
 
         {{-- Voucher status donut --}}
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
+        <div class="skeuo-panel p-6">
             <h3 class="text-sm font-semibold text-white mb-4">Vouchers by status</h3>
             <div class="flex items-center justify-center">
                 @php
@@ -113,7 +113,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Revenue by plan --}}
-        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
+        <div class="skeuo-panel p-6">
             <h3 class="text-sm font-semibold text-white mb-4">Top plans this month</h3>
             @if ($revenueByPlan->isEmpty())
                 <p class="text-sm text-slate-500">No confirmed payments yet this month.</p>
@@ -137,7 +137,7 @@
         </div>
 
         {{-- Active sessions --}}
-        <div class="lg:col-span-2 bg-slate-900 rounded-xl border border-slate-800 p-6">
+        <div class="lg:col-span-2 skeuo-panel p-6">
             <h3 class="text-sm font-semibold text-white mb-4">Active sessions</h3>
             <div class="space-y-3">
                 @forelse ($activeSessions as $session)
@@ -159,7 +159,7 @@
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         @foreach (['Revenue by site this month' => $revenueBySite, 'Counter sales by staff this month' => $revenueByStaff] as $title => $rows)
-            <div class="bg-slate-900 rounded-xl border border-slate-800 p-6">
+            <div class="skeuo-panel p-6">
                 <h3 class="text-sm font-semibold text-white mb-4">{{ $title }}</h3>
                 <table class="w-full text-sm">
                     <thead class="text-slate-500 text-xs uppercase tracking-wide">

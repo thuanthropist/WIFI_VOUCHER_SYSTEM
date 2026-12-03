@@ -12,6 +12,72 @@ Adding a new hardware brand means adding one `device_vendor` case for RADIUS
 reply attributes ([GenerateVoucherJob.php](app/Jobs/GenerateVoucherJob.php)) —
 never a new vendor SDK integration.
 
+## Platform (multi-tenant SaaS)
+
+Many WiFi businesses (tenants) run on one installation:
+
+- **Sign up** at `/signup`: creates the business and its admin with a free
+  trial (`SUBSCRIPTION_TRIAL_DAYS`, default 14). The admin adds staff under Users.
+- **Isolation**: sites, plans, vouchers, payments, users and settings carry a
+  `tenant_id`; the `BelongsToTenant` trait limits every query to the signed-in
+  owner's business. RADIUS tables are shared, so router IPs are unique platform-wide.
+- **Customer money goes straight to the owner**: each owner enters their own
+  Selcom / ClickPesa / AzamPay keys in Settings. The platform's `.env` keys
+  are never used for an owner's customers; an owner without a gateway can't sell.
+- **Subscription plans** (Control center > Plans): price per site per month,
+  site limit and free trial. New sign-ups get the first offered plan; the
+  super admin can move a business to another plan.
+- **Invoices**: `billing:invoices` (daily 08:00) raises next month's invoice a
+  week before `paid_until` (active sites × plan price) and reminds the owner
+  by SMS/email every 3 days until paid. Owners pay from Billing by mobile money
+  through the platform's own `.env` gateway; the super admin can also mark an
+  invoice paid by hand (cash/bank, with a note), change its amount, void it or
+  send a reminder. Paying adds one month. After `paid_until` plus 3 days' grace
+  the portal stops selling (sold vouchers keep working) until they pay.
+- **Platform owner's own WiFi business**: the tenant with `is_platform`
+  (existing data after migrating, or the seeded one) uses the `.env` gateway
+  and is never billed.
+- **Control center (super admin)** at `/super`: a separate account (`super_admins`
+  table, `super` guard, own login and layout), never a WiFi business user.
+  Dashboard, **Businesses** (create a business for a client, +1 month,
+  suspend, **Open as owner**, **Manage**), **Invoices**, **Plans**, **Team**
+  (add/edit/remove super admins, reset their 2FA), **Audit log** and **Settings**.
+  **Manage** opens one business with tabs for its Overview (edit name,
+  address, phone, plan, paid-until, status; or delete it with all its data,
+  RADIUS logins and router entries, after typing its address), Dashboard,
+  Plans, Sites, Vouchers, Staff and Settings: the same pages its own admins
+  use, with full create/edit/delete, scoped to that business.
+  Create one with `php artisan super:create you@example.com`. Migrating copies
+  the old flagged platform admin over with the same email and password.
+- **Control center security**: two-step sign in with an authenticator app is
+  required (`SUPER_TWO_FACTOR=true`), with 8 one-time recovery codes. Optional
+  IP allowlist (Control center > Settings): other IPs get a 404 and are logged.
+  Lost phone: `php artisan super:create you@example.com --reset-2fa`.
+  Locked out by the allowlist: `... --clear-ip-allowlist`.
+- **Maintenance mode** (Control center > Settings): every portal and business
+  admin shows your message; the control center and payment webhooks keep working.
+- **Suspended businesses**: unpaid past the grace days, the admin panel shows a
+  "pay to reopen" page and only Billing works; suspended by the platform,
+  nothing works until reactivated. Sold vouchers keep working either way.
+- **Own address per business**: set `TENANT_DOMAIN=wifi.co.tz` and a wildcard
+  DNS record `*.wifi.co.tz`; each business then has `<slug>.wifi.co.tz/portal`
+  (no `?site=` needed) and its staff sign in there. The control center and
+  sign-up stay on the main domain. Server needs, once:
+  - DNS: an `A` record `*.wifi.co.tz` (and `wifi.co.tz`) pointing at the server;
+  - SSL: a **wildcard** certificate for `*.wifi.co.tz` (Let's Encrypt issues it
+    with a DNS-01 challenge, e.g. `certbot certonly --manual --preferred-challenges dns -d 'wifi.co.tz' -d '*.wifi.co.tz'`,
+    or your DNS provider's certbot plugin for automatic renewal);
+  - web server `server_name wifi.co.tz *.wifi.co.tz;` (nginx) so every subdomain reaches Laravel.
+  Then run `php artisan domains:check`: it resolves every business's subdomain,
+  confirms it points at this server and opens its portal over HTTPS, failing on
+  missing DNS, a wrong IP or a bad/expired/self-signed certificate.
+- **Router walled garden**: in Sites, **Router setup** shows, per site, the
+  portal address, the exact walled-garden lines (MikroTik: both the HTTP
+  `walled-garden` and the HTTPS `walled-garden ip` entry) and the `login.html`
+  redirect. Only the portal host needs to be open before payment: payment is a
+  USSD prompt on the phone, and the portal loads no outside fonts or CDNs.
+- **Portal**: `?site=<router IP>` picks the owner's plans, name, logo and colours.
+
 ## Architecture
 
 ```
@@ -93,6 +159,9 @@ php artisan test
 ```
 
 ## Production deployment (Ubuntu example)
+
+Shortcut: `deploy/server-setup.sh` does steps 1-3 plus nginx and FreeRADIUS on a
+fresh Ubuntu VPS (see the top of the file), and `deploy/update.sh` ships later releases.
 
 1. **Code and config**
    ```bash
@@ -222,6 +291,10 @@ Settings → Authentication → RADIUS Profile → add profile with the FreeRADI
 host/port/secret, then set the site's Portal → Authentication Type to
 "RADIUS" and select the profile.
 
+To host the Omada controller on the same VPS, see `deploy/omada/docker-compose.yml`
+(pin the same version as the controller the EAPs already use; open UDP 29810 and
+TCP 29811-29816 to the internet, and 8043 only to your own IP).
+
 **Ubiquiti UniFi Network**
 Settings → Profiles → RADIUS → add server (host/port/secret). Under the
 Guest Portal for the site, enable "RADIUS Authentication" and select the
@@ -240,6 +313,24 @@ voucher (`Session-Timeout`, plus bandwidth: `Mikrotik-Rate-Limit` for
 MikroTik, `WISPr-Bandwidth-Max-Up/Down` elsewhere) are already written by
 `GenerateVoucherJob` at voucher-generation time — no per-vendor code runs at
 authentication time, only at provisioning time.
+
+### 4. Clients page: block devices, extend vouchers
+
+`/admin/clients` lists devices online now, sessions from the last 24 hours, and
+every device that opened the portal (voucher or not). Owners can disconnect a
+device, end or extend its voucher, and block its MAC.
+
+Blocking is enforced by FreeRADIUS. Install the policy once:
+
+```bash
+cp deploy/freeradius/wifi_block_mac /etc/raddb/policy.d/      # Ubuntu: /etc/freeradius/3.0/policy.d/
+# add the line  wifi_block_mac  as the first line inside  authorize {  in sites-enabled/default
+radiusd -XC && systemctl restart radiusd
+```
+
+Devices are recorded from the MAC the router passes to the portal: Omada sends
+`clientMac` itself; on MikroTik, link the hotspot login page to the portal with
+`&mac=$(mac)`.
 
 ## Scheduled tasks
 

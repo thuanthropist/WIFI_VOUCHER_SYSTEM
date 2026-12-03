@@ -8,6 +8,7 @@ use App\Models\RadCheck;
 use App\Models\RadReply;
 use App\Models\Setting;
 use App\Models\Site;
+use App\Models\Tenant;
 use App\Models\Voucher;
 use App\Services\Sms;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -31,6 +32,19 @@ class GenerateVoucherJob implements ShouldQueue
 
     public function handle(): void
     {
+        // Settings and new rows must belong to the payment's owner, not whoever ran the job.
+        $previous = Tenant::current();
+        Tenant::setCurrent($this->payment->tenant);
+
+        try {
+            $this->generate();
+        } finally {
+            Tenant::setCurrent($previous);
+        }
+    }
+
+    protected function generate(): void
+    {
         if ($this->payment->voucher()->exists()) {
             return;
         }
@@ -41,6 +55,7 @@ class GenerateVoucherJob implements ShouldQueue
 
         $voucher = DB::transaction(function () use ($plan, $site, $code) {
             return Voucher::create([
+                'tenant_id' => $this->payment->tenant_id,
                 'code' => $code,
                 'radius_username' => $code,
                 'radius_password' => $code,
@@ -59,7 +74,7 @@ class GenerateVoucherJob implements ShouldQueue
             ]);
         });
 
-        $this->provisionRadiusUser($voucher, $plan, $site);
+        static::provisionRadiusUser($voucher, $plan, $site);
 
         event(new VoucherGenerated($voucher->fresh(['plan', 'payment'])));
 
@@ -87,7 +102,8 @@ class GenerateVoucherJob implements ShouldQueue
         }
     }
 
-    protected function provisionRadiusUser(Voucher $voucher, $plan, $site): void
+    /** Writes the voucher's login and limits for FreeRADIUS. Also used to bring back an ended voucher that was given more time. */
+    public static function provisionRadiusUser(Voucher $voucher, $plan, $site): void
     {
         RadCheck::create([
             'username' => $voucher->radius_username,
@@ -100,10 +116,10 @@ class GenerateVoucherJob implements ShouldQueue
             'username' => $voucher->radius_username,
             'attribute' => 'Session-Timeout',
             'op' => ':=',
-            'value' => (string) ($plan->duration_minutes * 60),
+            'value' => (string) (($plan->duration_minutes + $voucher->extra_minutes) * 60),
         ]);
 
-        foreach ([...$this->bandwidthAttributes($site, $plan->speed_limit_mbps), ...$this->dataAttributes($site, $plan->data_limit_mb)] as $attribute) {
+        foreach ([...static::bandwidthAttributes($site, $plan->speed_limit_mbps), ...static::dataAttributes($site, $plan->data_limit_mb)] as $attribute) {
             RadReply::create(array_merge(['username' => $voucher->radius_username], $attribute));
         }
     }
@@ -114,7 +130,7 @@ class GenerateVoucherJob implements ShouldQueue
      * staying router-agnostic — new hardware just needs a `match` arm here,
      * never a vendor SDK integration.
      */
-    protected function bandwidthAttributes(?Site $site, ?int $mbps): array
+    protected static function bandwidthAttributes(?Site $site, ?int $mbps): array
     {
         if (! $mbps) {
             return [];
@@ -139,7 +155,7 @@ class GenerateVoucherJob implements ShouldQueue
      * would reset it; radius:sync-voucher-sessions also expires vouchers whose
      * total use across sessions reaches the limit.
      */
-    protected function dataAttributes(?Site $site, ?int $mb): array
+    protected static function dataAttributes(?Site $site, ?int $mb): array
     {
         if (! $mb) {
             return [];

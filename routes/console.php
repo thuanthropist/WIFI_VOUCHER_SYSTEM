@@ -28,3 +28,6 @@ Schedule::command('monitor:health')->everyFiveMinutes();
 
 // Nightly database backup, copied off-server when BACKUP_DISK is set.
 Schedule::command('backup:database')->dailyAt('02:30');
+
+// Subscription billing: raise next month's invoice a week early and remind owners until paid.
+Schedule::command('billing:invoices')->dailyAt('08:00');

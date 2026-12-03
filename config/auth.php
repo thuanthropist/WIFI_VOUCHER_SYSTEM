@@ -35,10 +35,19 @@ return [
     |
     */
 
+    // Control center: must every super admin set up an authenticator app? Keep true in production.
+    'super_two_factor' => (bool) env('SUPER_TWO_FACTOR', true),
+
     'guards' => [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+        ],
+
+        // Platform owner (/super): separate table, separate guard, never a WiFi business user.
+        'super' => [
+            'driver' => 'session',
+            'provider' => 'super_admins',
         ],
     ],
 
@@ -63,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', App\Models\User::class),
+        ],
+
+        'super_admins' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\SuperAdmin::class,
         ],
 
         // 'users' => [

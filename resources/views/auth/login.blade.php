@@ -32,6 +32,12 @@
             </label>
         </div>
 
+        @unless (request()->attributes->has('host_tenant')) {{-- sign-up lives on the main domain only --}}
+            <p class="mt-4 text-sm text-gray-600">
+                New WiFi business? <a href="{{ route('signup') }}" class="underline hover:text-gray-900">Create an account</a>
+            </p>
+        @endunless
+
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
                 <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
