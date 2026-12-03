@@ -160,6 +160,9 @@ php artisan test
 
 ## Production deployment (Ubuntu example)
 
+Shortcut: `deploy/server-setup.sh` does steps 1-3 plus nginx and FreeRADIUS on a
+fresh Ubuntu VPS (see the top of the file), and `deploy/update.sh` ships later releases.
+
 1. **Code and config**
    ```bash
    composer install --no-dev --optimize-autoloader
