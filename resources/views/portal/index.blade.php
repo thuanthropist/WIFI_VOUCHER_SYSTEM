@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ request()->attributes->get('host_tenant')?->name ?? config('app.name') }} &mdash; Get WiFi Access</title>
     {{-- No external fonts: clients are behind the walled garden until they pay, so remote hosts never load. --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css'])
     @livewireStyles
 </head>
 <body class="antialiased font-sans bg-slate-50">

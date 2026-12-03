@@ -7,7 +7,7 @@
 
         <title>{{ request()->attributes->get('host_tenant')?->name ?? config('app.name', 'Laravel') }}</title>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css'])
     </head>
     <body class="skeuo-paper font-sans text-stone-800 antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-8 sm:pt-0 px-4">

@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }} · {{ __('Sell WiFi with vouchers') }}</title>
     <meta name="description" content="{{ __('Sell WiFi with vouchers: customers pay by phone, get connected instantly, and the money goes straight to the owner.') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css'])
 </head>
 <body class="skeuo-paper font-sans text-stone-800 antialiased">
 
