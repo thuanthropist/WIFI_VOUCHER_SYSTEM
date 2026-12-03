@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Plan;
 use App\Models\Site;
 use App\Models\Tenant;
 use App\Models\User;
@@ -36,16 +35,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Platform Admin', 'password' => 'password']
         );
 
-        $plans = [
-            ['name' => '1 Hour', 'price' => 500, 'duration_minutes' => 60, 'speed_limit_mbps' => 5, 'description' => 'Quick browsing access.'],
-            ['name' => '3 Hours', 'price' => 1000, 'duration_minutes' => 180, 'speed_limit_mbps' => 10, 'description' => 'Great for a work session.'],
-            ['name' => '24 Hours', 'price' => 2500, 'duration_minutes' => 1440, 'speed_limit_mbps' => 15, 'description' => 'Full day of unlimited access.'],
-            ['name' => '7 Days', 'price' => 10000, 'duration_minutes' => 10080, 'speed_limit_mbps' => 20, 'description' => 'Weekly pass, best value.'],
-        ];
-
-        foreach ($plans as $plan) {
-            Plan::firstOrCreate(['name' => $plan['name']], $plan + ['currency' => 'TZS', 'is_active' => true]);
-        }
+        $this->call(DemoPlansSeeder::class);
 
         $site = Site::firstOrCreate(
             ['radius_nas_ip' => '10.10.0.1'],
