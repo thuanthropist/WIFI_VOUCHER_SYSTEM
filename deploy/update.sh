@@ -11,7 +11,7 @@ art() { sudo -u "$APP_USER" "$PHP" artisan "$@"; }
 
 art down --retry=15
 trap 'art up' EXIT
-git pull -q --ff-only
+git -c safe.directory="$APP_DIR" pull -q --ff-only # root updating a folder the site user owns
 "$PHP" "$(command -v composer)" install --no-dev --optimize-autoloader --no-interaction -q
 npm ci --silent && npm run build --silent
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
@@ -19,4 +19,4 @@ art migrate --force
 art optimize
 art queue:restart
 [ -n "$WORKER" ] && systemctl restart "$WORKER"
-echo "Deployed $(git log -1 --format='%h %s')"
+echo "Deployed $(git -c safe.directory="$APP_DIR" log -1 --format='%h %s')"
