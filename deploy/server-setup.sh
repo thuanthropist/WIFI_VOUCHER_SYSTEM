@@ -138,6 +138,10 @@ sql {
 RADSQL
 chgrp freerad $RAD/mods-available/sql && chmod 640 $RAD/mods-available/sql
 ln -sf ../mods-available/sql $RAD/mods-enabled/sql
+# Devices an owner blocks on the Clients page are refused at that owner's routers.
+install -m 640 -g freerad "$APP_DIR/deploy/freeradius/wifi_block_mac" $RAD/policy.d/wifi_block_mac
+grep -q wifi_block_mac $RAD/sites-enabled/default || sed -i '0,/^authorize {/s//authorize {
+	wifi_block_mac/' $RAD/sites-enabled/default
 freeradius -C >/dev/null && systemctl restart freeradius && systemctl enable -q freeradius
 
 if ufw status | grep -q "Status: active"; then

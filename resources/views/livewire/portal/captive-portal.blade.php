@@ -44,7 +44,13 @@
                 </div>
 
                 <div class="p-6">
-                    @if ($activeTab === 'buy')
+                    @if ($deviceBlocked)
+                        <div class="text-center py-10">
+                            <x-icon name="shield" class="w-10 h-10 mx-auto text-rose-500" />
+                            <p class="mt-3 font-semibold text-stone-800">{{ __('This device is blocked on this WiFi.') }}</p>
+                            <p class="mt-1 text-sm text-stone-500">{{ __('Please contact the owner if you think this is a mistake.') }}</p>
+                        </div>
+                    @elseif ($activeTab === 'buy')
                         {{-- ============ STEP: select-plan ============ --}}
                         @if ($step === 'select-plan' && $this->tenant && ! $this->tenant->canSell())
                             <p class="text-center text-sm text-slate-500 py-10">{{ __('This WiFi service is temporarily unavailable. Please contact the owner.') }}</p>

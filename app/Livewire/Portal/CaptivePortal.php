@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Portal;
 
+use App\Models\BlockedDevice;
+use App\Models\Device;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Setting;
@@ -12,6 +14,7 @@ use App\Services\PaymentService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -72,6 +75,10 @@ class CaptivePortal extends Component
 
     public ?array $redeemResult = null;
 
+    /** The owner blocked this phone/laptop: show a notice instead of selling a code it could never use. */
+    #[Locked]
+    public bool $deviceBlocked = false;
+
     /** sw | en — portal language, toggled by the customer. */
     public string $lang = 'sw';
 
@@ -107,6 +114,13 @@ class CaptivePortal extends Component
         $this->omadaVid = $this->queryAny(['vid']);
         $this->omadaRadioId = $this->queryAny(['radioId', 'radioid']);
         $this->omadaOriginUrl = $this->queryAny(['originUrl', 'originalUrl', 'origin_url']);
+
+        // Omada sends clientMac; MikroTik sends mac when its login page links here with mac=$(mac).
+        $mac = Device::normalizeMac($this->omadaClientMac ?? $this->queryAny(['mac']));
+        if ($mac && $this->tenantId) {
+            Device::seen($mac, $this->siteId, $this->omadaClientIp, $this->omadaApMac, $this->omadaSsidName);
+            $this->deviceBlocked = BlockedDevice::where('mac', $mac)->exists();
+        }
     }
 
     /** Runs on every Livewire request after state is restored, so dates and messages use the chosen language. */
@@ -204,6 +218,10 @@ class CaptivePortal extends Component
 
     public function submitPhone(PaymentService $paymentService): void
     {
+        if ($this->deviceBlocked) {
+            return; // never take money for a code this device could not use
+        }
+
         $this->validate(['phoneNumber' => ['required', 'regex:/^(0|255)[67]\d{8}$/']], [
             'phoneNumber.required' => __('Enter your mobile money number.'),
             'phoneNumber.regex' => __('Enter a valid number, e.g. 0712345678.'),

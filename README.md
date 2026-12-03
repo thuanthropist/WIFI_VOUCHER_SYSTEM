@@ -314,6 +314,24 @@ MikroTik, `WISPr-Bandwidth-Max-Up/Down` elsewhere) are already written by
 `GenerateVoucherJob` at voucher-generation time — no per-vendor code runs at
 authentication time, only at provisioning time.
 
+### 4. Clients page: block devices, extend vouchers
+
+`/admin/clients` lists devices online now, sessions from the last 24 hours, and
+every device that opened the portal (voucher or not). Owners can disconnect a
+device, end or extend its voucher, and block its MAC.
+
+Blocking is enforced by FreeRADIUS. Install the policy once:
+
+```bash
+cp deploy/freeradius/wifi_block_mac /etc/raddb/policy.d/      # Ubuntu: /etc/freeradius/3.0/policy.d/
+# add the line  wifi_block_mac  as the first line inside  authorize {  in sites-enabled/default
+radiusd -XC && systemctl restart radiusd
+```
+
+Devices are recorded from the MAC the router passes to the portal: Omada sends
+`clientMac` itself; on MikroTik, link the hotspot login page to the portal with
+`&mac=$(mac)`.
+
 ## Scheduled tasks
 
 | Command | Schedule | Purpose |
