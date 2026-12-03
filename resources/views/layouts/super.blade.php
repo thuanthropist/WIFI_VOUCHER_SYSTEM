@@ -27,7 +27,7 @@
             $managed = request()->routeIs('super.tenants.*') ? \App\Models\Tenant::current() : null;
             $tabs = [
                 ['super.tenants.show', 'Overview'], ['super.tenants.dashboard', 'Dashboard'], ['super.tenants.plans', 'Plans'],
-                ['super.tenants.sites', 'Sites'], ['super.tenants.vouchers', 'Vouchers'], ['super.tenants.users', 'Staff'], ['super.tenants.settings', 'Settings'],
+                ['super.tenants.sites', 'Sites'], ['super.tenants.vouchers', 'Vouchers'], ['super.tenants.clients', 'Clients'], ['super.tenants.users', 'Staff'], ['super.tenants.settings', 'Settings'],
             ];
             if ($managed) {
                 $current = 'Businesses / '.$managed->name;

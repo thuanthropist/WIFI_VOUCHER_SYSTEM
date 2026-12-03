@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Livewire\Admin\Clients\Index as AdminClients;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Admin\Plans\Index as AdminPlans;
 use App\Livewire\Admin\Settings\Index as AdminSettings;
@@ -56,6 +57,7 @@ Route::middleware(['auth', 'verified', 'tenant', 'tenant.active'])->prefix('admi
     Route::get('/plans', AdminPlans::class)->name('plans.index');
     Route::get('/sites', AdminSites::class)->name('sites.index');
     Route::get('/vouchers', AdminVouchers::class)->name('vouchers.index');
+    Route::get('/clients', AdminClients::class)->name('clients.index');
     Route::get('/vouchers/print', \App\Http\Controllers\PrintVouchersController::class)->name('vouchers.print');
 
     Route::middleware('admin')->group(function () {
@@ -100,6 +102,7 @@ Route::prefix('super')->name('super.')->middleware('super.ip')->group(function (
             Route::get('plans', AdminPlans::class)->name('plans');
             Route::get('sites', AdminSites::class)->name('sites');
             Route::get('vouchers', AdminVouchers::class)->name('vouchers');
+        Route::get('clients', AdminClients::class)->name('clients');
             Route::get('vouchers/print', \App\Http\Controllers\PrintVouchersController::class)->name('vouchers.print');
             Route::get('users', AdminUsers::class)->name('users');
             Route::get('settings', AdminSettings::class)->name('settings');

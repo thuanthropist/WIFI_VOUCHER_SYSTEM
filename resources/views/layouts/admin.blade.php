@@ -24,6 +24,7 @@
                     ['route' => 'admin.plans.index', 'label' => 'Plans', 'icon' => 'ticket'],
                     ['route' => 'admin.sites.index', 'label' => 'Sites', 'icon' => 'building'],
                     ['route' => 'admin.vouchers.index', 'label' => 'Vouchers', 'icon' => 'key'],
+                    ['route' => 'admin.clients.index', 'label' => 'Clients', 'icon' => 'signal'],
                 ],
                 'Administration' => array_filter([
                     auth()->user()->isAdmin() ? ['route' => 'admin.users.index', 'label' => 'Users', 'icon' => 'users'] : null,

@@ -49,7 +49,7 @@ class ControlCenterManagementTest extends TestCase
     {
         $cafe = $this->business('cafe');
 
-        foreach (['show', 'dashboard', 'plans', 'sites', 'vouchers', 'users', 'settings'] as $page) {
+        foreach (['show', 'dashboard', 'plans', 'sites', 'vouchers', 'clients', 'users', 'settings'] as $page) {
             $this->get(route("super.tenants.{$page}", $cafe))->assertOk()->assertSee('Businesses / Cafe')->assertSee('SUPER ADMIN');
         }
     }
