@@ -9,7 +9,14 @@ use App\Livewire\Admin\Users\Index as AdminUsers;
 use App\Livewire\Admin\Vouchers\Index as AdminVouchers;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('portal.home'));
+// Main domain: the public page about the platform. A business's own address goes straight to its portal.
+Route::get('/', fn () => request()->attributes->has('host_tenant')
+    ? redirect()->route('portal.home')
+    : view('home', [
+        'plans' => \App\Models\SubscriptionPlan::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
+        'fallbackPrice' => (int) config('services.subscription.price_per_site'),
+        'fallbackTrial' => (int) config('services.subscription.trial_days'),
+    ]))->name('home');
 
 // WiFi owners sign up for the platform (free trial, then a monthly fee per site).
 Route::middleware(['guest', 'throttle:5,1'])->get('/signup', \App\Livewire\Signup::class)->name('signup');
