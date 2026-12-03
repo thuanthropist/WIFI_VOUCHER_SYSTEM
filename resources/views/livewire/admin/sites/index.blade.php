@@ -79,7 +79,7 @@
             <div>
                 <x-admin.label value="Router login URL (optional)" />
                 @if ($device_vendor === 'omada')
-                    <x-admin.input wire:model="login_url" class="font-mono text-xs" placeholder="https://your-controller:8043/portal/radius/browserauth" />
+                    <x-admin.input wire:model="login_url" class="font-mono text-xs" placeholder="https://omada.example.com:8843/portal/radius/browserauth" />
                     <x-admin.error :messages="$errors->get('login_url')" />
                     <p class="text-[11px] text-slate-500 mt-1">
                         For Omada, this must be the <strong>Controller's</strong> RADIUS external-portal endpoint (not the AP/gateway IP) &mdash;
@@ -94,11 +94,10 @@
             @if ($device_vendor === 'omada')
                 <div>
                     <x-admin.label value="Omada authType value" />
-                    <x-admin.input wire:model="omada_auth_type" class="font-mono text-xs" placeholder="e.g. 2" />
+                    <x-admin.input wire:model="omada_auth_type" class="font-mono text-xs" placeholder="2" />
                     <x-admin.error :messages="$errors->get('omada_auth_type')" />
-                    <p class="text-[11px] text-amber-400 mt-1">
-                        &#9888; Unverified against a real controller &mdash; TP-Link's docs only link out to a downloadable demo package rather than showing this value inline.
-                        Confirm it from TP-Link's official sample code for your controller version, or from a real client redirect, before relying on this in production.
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Leave empty for <code>2</code> (External RADIUS). Use <code>8</code> only for Hotspot RADIUS. Source: TP-Link Omada document 13025.
                     </p>
                 </div>
             @endif

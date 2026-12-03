@@ -110,7 +110,7 @@ class CaptivePortal extends Component
         $this->omadaClientIp = $this->queryAny(['clientIp', 'clientIP', 'clientip']) ?? request()->ip();
         $this->omadaApMac = $this->queryAny(['apMac', 'apmac']);
         $this->omadaGatewayMac = $this->queryAny(['gatewayMac', 'GatewayMac', 'gatewaymac']);
-        $this->omadaSsidName = $this->queryAny(['ssidName', 'ssid']);
+        $this->omadaSsidName = ltrim((string) $this->queryAny(['ssidName', 'ssid']), '=') ?: null; // TP-Link's own template prints "ssidName=="
         $this->omadaVid = $this->queryAny(['vid']);
         $this->omadaRadioId = $this->queryAny(['radioId', 'radioid']);
         $this->omadaOriginUrl = $this->queryAny(['originUrl', 'originalUrl', 'origin_url']);

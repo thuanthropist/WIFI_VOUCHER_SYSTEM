@@ -152,16 +152,16 @@
                                     <iframe name="autoLoginFrame" class="hidden" aria-hidden="true"></iframe>
                                     <form x-ref="autoLoginForm" method="POST" target="autoLoginFrame" action="{{ $this->siteLoginUrl }}" class="hidden">
                                         @if ($this->isOmada)
-                                            {{-- Omada's External Web Portal (RADIUS) browserauth/radius-auth API --}}
-                                            <input type="text" name="clientMac" value="{{ $omadaClientMac }}">
-                                            <input type="text" name="clientIp" value="{{ $omadaClientIp }}">
-                                            <input type="text" name="apMac" value="{{ $omadaApMac }}">
-                                            <input type="text" name="gatewayMac" value="{{ $omadaGatewayMac }}">
-                                            <input type="text" name="ssidName" value="{{ $omadaSsidName }}">
-                                            <input type="text" name="vid" value="{{ $omadaVid }}">
-                                            <input type="text" name="radioId" value="{{ $omadaRadioId }}">
-                                            <input type="text" name="authType" value="{{ $this->site->omada_auth_type }}">
-                                            <input type="text" name="originUrl" value="{{ $omadaOriginUrl }}">
+                                            {{-- Omada External Web Portal with RADIUS: POST /portal/radius/browserauth (TP-Link doc 13025).
+                                                 authType 2 = External RADIUS; apMac and gatewayMac must not both be sent (wired clients have no apMac). --}}
+                                            @foreach ([
+                                                'clientMac' => $omadaClientMac, 'clientIp' => $omadaClientIp,
+                                                'apMac' => $omadaApMac, 'gatewayMac' => $omadaApMac ? null : $omadaGatewayMac,
+                                                'ssidName' => $omadaSsidName, 'vid' => $omadaVid, 'radioId' => $omadaRadioId,
+                                                'authType' => $this->site->omada_auth_type ?: '2', 'originUrl' => $omadaOriginUrl,
+                                            ] as $field => $value)
+                                                @if (filled($value))<input type="text" name="{{ $field }}" value="{{ $value }}">@endif
+                                            @endforeach
                                         @endif
                                         <input type="text" name="username" value="{{ $voucherCode }}">
                                         <input type="password" name="password" value="{{ $voucherCode }}">
