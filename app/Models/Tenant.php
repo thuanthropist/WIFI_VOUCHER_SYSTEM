@@ -146,17 +146,23 @@ class Tenant extends Model
     /** Where its customers buy WiFi: its own subdomain when TENANT_DOMAIN is set. */
     public function portalUrl(): string
     {
+        return $this->url('/portal');
+    }
+
+    /** A page at this business's own address: slug.TENANT_DOMAIN (keeping APP_URL's scheme and port), or the shared app URL. */
+    public function url(string $path = '/'): string
+    {
         $domain = config('app.tenant_domain');
 
         if (! $domain) {
-            return route('portal.home');
+            return url($path);
         }
 
         $url = parse_url((string) config('app.url'));
         $scheme = $url['scheme'] ?? 'https';
         $port = isset($url['port']) ? ':'.$url['port'] : '';
 
-        return "{$scheme}://{$this->slug}.{$domain}{$port}/portal";
+        return "{$scheme}://{$this->slug}.{$domain}{$port}".$path;
     }
 
     public function plan(): BelongsTo

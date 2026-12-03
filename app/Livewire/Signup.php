@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -43,6 +44,12 @@ class Signup extends Component
         ]);
 
         $user = Tenant::openBusiness($data['business'], $data['phone'], $data['name'], $data['email'], $data['password']);
+
+        if (config('app.tenant_domain')) { // sign in at their own address, not here
+            return $this->redirect($user->tenant->url(
+                URL::temporarySignedRoute('login.welcome', now()->addMinutes(5), ['user' => $user->id], absolute: false)
+            ));
+        }
 
         Auth::login($user);
         session()->regenerate();
