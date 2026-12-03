@@ -24,6 +24,14 @@ class ExampleTest extends TestCase
         $this->get('/portal')->assertOk()->assertDontSee('fonts.bunny.net');
     }
 
+    public function test_home_language_switch_sticks(): void
+    {
+        $this->get('/?lang=en')->assertOk()->assertSee('Sell WiFi with vouchers.')->assertSee('lang="en"', false);
+        $this->get('/')->assertSee('Sell WiFi with vouchers.'); // remembered for the visit
+        $this->get('/?lang=sw')->assertSee('Uza WiFi kwa vocha.');
+        $this->get('/?lang=fr')->assertSee('Uza WiFi kwa vocha.'); // unknown codes are ignored
+    }
+
     public function test_business_address_home_goes_to_its_portal(): void
     {
         config(['app.tenant_domain' => 'wifi.test']);

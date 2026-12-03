@@ -10,13 +10,22 @@ use App\Livewire\Admin\Vouchers\Index as AdminVouchers;
 use Illuminate\Support\Facades\Route;
 
 // Main domain: the public page about the platform. A business's own address goes straight to its portal.
-Route::get('/', fn () => request()->attributes->has('host_tenant')
-    ? redirect()->route('portal.home')
-    : view('home', [
+Route::get('/', function () {
+    if (request()->attributes->has('host_tenant')) {
+        return redirect()->route('portal.home');
+    }
+
+    if (in_array(request('lang'), ['sw', 'en'], true)) {
+        session(['home_lang' => request('lang')]);
+    }
+    app()->setLocale(session('home_lang', 'sw')); // Swahili first: the market is Tanzania
+
+    return view('home', [
         'plans' => \App\Models\SubscriptionPlan::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
         'fallbackPrice' => (int) config('services.subscription.price_per_site'),
         'fallbackTrial' => (int) config('services.subscription.trial_days'),
-    ]))->name('home');
+    ]);
+})->name('home');
 
 // WiFi owners sign up for the platform (free trial, then a monthly fee per site).
 Route::middleware(['guest', 'throttle:5,1'])->get('/signup', \App\Livewire\Signup::class)->name('signup');
